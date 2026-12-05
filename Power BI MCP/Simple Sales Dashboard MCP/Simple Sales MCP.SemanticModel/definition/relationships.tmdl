@@ -1,0 +1,8 @@
+relationship 'Sales to Date'
+	fromColumn: Sales.'Order Date'
+	toColumn: Date.Date
+
+relationship 'Budget to Date'
+	fromColumn: Budget.Month
+	toColumn: Date.Date
+
