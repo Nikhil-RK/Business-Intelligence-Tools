@@ -1,0 +1,207 @@
+// Set date as Date; position, popularity, and duration_ms as Whole Number;
+// is_explicit as True/False before using these measures.
+DEFINE
+    MEASURE 'Top-50-World'[Total Chart Entries] =
+        COUNTROWS('Top-50-World')
+
+    MEASURE 'Top-50-World'[Chart Days] =
+        DISTINCTCOUNT('Top-50-World'[date])
+
+    MEASURE 'Top-50-World'[Average Entries per Chart Day] =
+        DIVIDE([Total Chart Entries], [Chart Days])
+
+    MEASURE 'Top-50-World'[Distinct Song Titles] =
+        DISTINCTCOUNT('Top-50-World'[song])
+
+    MEASURE 'Top-50-World'[Distinct Credited Artist Names] =
+        DISTINCTCOUNT('Top-50-World'[artist])
+
+    MEASURE 'Top-50-World'[Average Chart Position] =
+        AVERAGE('Top-50-World'[position])
+
+    MEASURE 'Top-50-World'[Best Chart Position] =
+        MIN('Top-50-World'[position])
+
+    MEASURE 'Top-50-World'[Number One Entries] =
+        CALCULATE(
+            [Total Chart Entries],
+            'Top-50-World'[position] = 1
+        )
+
+    MEASURE 'Top-50-World'[Number One Song Titles] =
+        CALCULATE(
+            [Distinct Song Titles],
+            'Top-50-World'[position] = 1
+        )
+
+    MEASURE 'Top-50-World'[Number One Entry Share] =
+        DIVIDE([Number One Entries], [Total Chart Entries])
+
+    MEASURE 'Top-50-World'[Average Popularity] =
+        AVERAGE('Top-50-World'[popularity])
+
+    MEASURE 'Top-50-World'[Highest Popularity] =
+        MAX('Top-50-World'[popularity])
+
+    MEASURE 'Top-50-World'[Lowest Popularity] =
+        MIN('Top-50-World'[popularity])
+
+    MEASURE 'Top-50-World'[Average Track Duration (Minutes)] =
+        DIVIDE(AVERAGE('Top-50-World'[duration_ms]), 60000)
+
+    MEASURE 'Top-50-World'[Longest Track Duration (Minutes)] =
+        DIVIDE(MAX('Top-50-World'[duration_ms]), 60000)
+
+    MEASURE 'Top-50-World'[Shortest Track Duration (Minutes)] =
+        DIVIDE(MIN('Top-50-World'[duration_ms]), 60000)
+
+    MEASURE 'Top-50-World'[Explicit Entries] =
+        CALCULATE(
+            [Total Chart Entries],
+            'Top-50-World'[is_explicit] = TRUE()
+        )
+
+    MEASURE 'Top-50-World'[Explicit Entry Share] =
+        DIVIDE([Explicit Entries], [Total Chart Entries])
+
+    MEASURE 'Top-50-World'[Non-Explicit Entries] =
+        CALCULATE(
+            [Total Chart Entries],
+            'Top-50-World'[is_explicit] = FALSE()
+        )
+
+    MEASURE 'Top-50-World'[Single Entries] =
+        CALCULATE(
+            [Total Chart Entries],
+            'Top-50-World'[album_type] = "single"
+        )
+
+    MEASURE 'Top-50-World'[Single Entry Share] =
+        DIVIDE([Single Entries], [Total Chart Entries])
+
+    MEASURE 'Top-50-World'[Album Entries] =
+        CALCULATE(
+            [Total Chart Entries],
+            'Top-50-World'[album_type] = "album"
+        )
+
+    MEASURE 'Top-50-World'[Compilation Entries] =
+        CALCULATE(
+            [Total Chart Entries],
+            'Top-50-World'[album_type] = "compilation"
+        )
+
+    MEASURE 'Top-50-World'[Latest Chart Date] =
+        MAX('Top-50-World'[date])
+
+    MEASURE 'Top-50-World'[Entries on Latest Chart Date] =
+        VAR LatestDate = [Latest Chart Date]
+        RETURN
+            CALCULATE(
+                [Total Chart Entries],
+                'Top-50-World'[date] = LatestDate
+            )
+
+    MEASURE 'Top-50-World'[Song at Number One on Latest Date] =
+        VAR LatestDate = [Latest Chart Date]
+        RETURN
+            CALCULATE(
+                SELECTEDVALUE('Top-50-World'[song]),
+                'Top-50-World'[date] = LatestDate,
+                'Top-50-World'[position] = 1
+            )
+
+    MEASURE 'Top-50-World'[Artist at Number One on Latest Date] =
+        VAR LatestDate = [Latest Chart Date]
+        RETURN
+            CALCULATE(
+                SELECTEDVALUE('Top-50-World'[artist]),
+                'Top-50-World'[date] = LatestDate,
+                'Top-50-World'[position] = 1
+            )
+
+    MEASURE 'Top-50-World'[Highest Popularity Song Title] =
+        VAR TopRows =
+            TOPN(
+                1,
+                'Top-50-World',
+                'Top-50-World'[popularity], DESC,
+                'Top-50-World'[position], ASC,
+                'Top-50-World'[date], DESC,
+                'Top-50-World'[song], ASC,
+                'Top-50-World'[artist], ASC
+            )
+        RETURN
+            MAXX(TopRows, 'Top-50-World'[song])
+
+    MEASURE 'Top-50-World'[Most Charted Song Title] =
+        VAR SongCounts =
+            ADDCOLUMNS(
+                FILTER(
+                    VALUES('Top-50-World'[song]),
+                    NOT ISBLANK('Top-50-World'[song])
+                ),
+                "__ChartEntries", [Total Chart Entries]
+            )
+        VAR TopSong =
+            TOPN(
+                1,
+                SongCounts,
+                [__ChartEntries], DESC,
+                'Top-50-World'[song], ASC
+            )
+        RETURN
+            MAXX(TopSong, 'Top-50-World'[song])
+
+    MEASURE 'Top-50-World'[Most Charted Credited Artist] =
+        VAR ArtistCounts =
+            ADDCOLUMNS(
+                FILTER(
+                    VALUES('Top-50-World'[artist]),
+                    NOT ISBLANK('Top-50-World'[artist])
+                ),
+                "__ChartEntries", [Total Chart Entries]
+            )
+        VAR TopArtist =
+            TOPN(
+                1,
+                ArtistCounts,
+                [__ChartEntries], DESC,
+                'Top-50-World'[artist], ASC
+            )
+        RETURN
+            MAXX(TopArtist, 'Top-50-World'[artist])
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "Total Chart Entries", [Total Chart Entries],
+        "Chart Days", [Chart Days],
+        "Average Entries per Chart Day", [Average Entries per Chart Day],
+        "Distinct Song Titles", [Distinct Song Titles],
+        "Distinct Credited Artist Names", [Distinct Credited Artist Names],
+        "Average Chart Position", [Average Chart Position],
+        "Best Chart Position", [Best Chart Position],
+        "Number One Entries", [Number One Entries],
+        "Number One Song Titles", [Number One Song Titles],
+        "Number One Entry Share", [Number One Entry Share],
+        "Average Popularity", [Average Popularity],
+        "Highest Popularity", [Highest Popularity],
+        "Lowest Popularity", [Lowest Popularity],
+        "Average Track Duration (Minutes)", [Average Track Duration (Minutes)],
+        "Longest Track Duration (Minutes)", [Longest Track Duration (Minutes)],
+        "Shortest Track Duration (Minutes)", [Shortest Track Duration (Minutes)],
+        "Explicit Entries", [Explicit Entries],
+        "Explicit Entry Share", [Explicit Entry Share],
+        "Non-Explicit Entries", [Non-Explicit Entries],
+        "Single Entries", [Single Entries],
+        "Single Entry Share", [Single Entry Share],
+        "Album Entries", [Album Entries],
+        "Compilation Entries", [Compilation Entries],
+        "Latest Chart Date", [Latest Chart Date],
+        "Entries on Latest Chart Date", [Entries on Latest Chart Date],
+        "Song at Number One on Latest Date", [Song at Number One on Latest Date],
+        "Artist at Number One on Latest Date", [Artist at Number One on Latest Date],
+        "Highest Popularity Song Title", [Highest Popularity Song Title],
+        "Most Charted Song Title", [Most Charted Song Title],
+        "Most Charted Credited Artist", [Most Charted Credited Artist]
+    )
