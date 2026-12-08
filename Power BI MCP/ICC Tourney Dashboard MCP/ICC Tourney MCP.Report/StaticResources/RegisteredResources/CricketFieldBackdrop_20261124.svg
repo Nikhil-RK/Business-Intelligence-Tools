@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="outfield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0F6EF"/>
+      <stop offset="0.55" stop-color="#E5F0E6"/>
+      <stop offset="1" stop-color="#DBEBDD"/>
+    </linearGradient>
+    <pattern id="mow" width="160" height="160" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <path d="M0 0H160V80H0Z" fill="#67976E" opacity="0.025"/>
+    </pattern>
+    <radialGradient id="stadiumGlow">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#outfield)"/>
+  <rect width="1920" height="1080" fill="url(#mow)"/>
+  <ellipse cx="960" cy="540" rx="905" ry="462" fill="#67A676" opacity="0.045"/>
+  <ellipse cx="960" cy="540" rx="850" ry="420" fill="none" stroke="#2D704B" stroke-width="16" stroke-opacity="0.105"/>
+  <ellipse cx="960" cy="540" rx="740" ry="350" fill="none" stroke="#2D704B" stroke-width="3" stroke-opacity="0.075"/>
+  <ellipse cx="960" cy="540" rx="660" ry="305" fill="none" stroke="#2D704B" stroke-width="2" stroke-opacity="0.055"/>
+  <rect x="872" y="354" width="176" height="372" rx="14" fill="#D4BD91" opacity="0.19"/>
+  <path d="M872 382H1048M872 698H1048" stroke="#765B3A" stroke-width="5" stroke-opacity="0.18"/>
+  <path d="M910 382V412M930 382V412M950 382V412M970 382V412M990 382V412M1010 382V412" stroke="#765B3A" stroke-width="4" stroke-linecap="round" stroke-opacity="0.16"/>
+  <path d="M910 668V698M930 668V698M950 668V698M970 668V698M990 668V698M1010 668V698" stroke="#765B3A" stroke-width="4" stroke-linecap="round" stroke-opacity="0.16"/>
+  <ellipse cx="250" cy="105" rx="260" ry="190" fill="url(#stadiumGlow)"/>
+  <ellipse cx="1670" cy="975" rx="300" ry="180" fill="url(#stadiumGlow)"/>
+</svg>

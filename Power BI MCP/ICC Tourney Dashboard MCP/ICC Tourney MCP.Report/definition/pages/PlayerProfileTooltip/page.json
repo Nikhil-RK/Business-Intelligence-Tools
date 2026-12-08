@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "PlayerProfileTooltip",
+  "displayName": "Player Profile Tooltip",
+  "displayOption": "FitToPage",
+  "height": 448,
+  "width": 720,
+  "pageBinding": {
+    "name": "PlayerProfileTooltipBinding",
+    "type": "Tooltip",
+    "parameters": []
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip",
+  "visualInteractions": [
+    {
+      "source": "305f7d0f458b4a50810f",
+      "target": "6fc832e9f76441ada5f5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "305f7d0f458b4a50810f",
+      "target": "a9f18617e0f1466a8d2f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "305f7d0f458b4a50810f",
+      "target": "e2c0404d6a6548b188d0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6fc832e9f76441ada5f5",
+      "target": "305f7d0f458b4a50810f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6fc832e9f76441ada5f5",
+      "target": "a9f18617e0f1466a8d2f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6fc832e9f76441ada5f5",
+      "target": "e2c0404d6a6548b188d0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a9f18617e0f1466a8d2f",
+      "target": "305f7d0f458b4a50810f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a9f18617e0f1466a8d2f",
+      "target": "6fc832e9f76441ada5f5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a9f18617e0f1466a8d2f",
+      "target": "e2c0404d6a6548b188d0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e2c0404d6a6548b188d0",
+      "target": "305f7d0f458b4a50810f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e2c0404d6a6548b188d0",
+      "target": "6fc832e9f76441ada5f5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e2c0404d6a6548b188d0",
+      "target": "a9f18617e0f1466a8d2f",
+      "type": "NoFilter"
+    }
+  ]
+}

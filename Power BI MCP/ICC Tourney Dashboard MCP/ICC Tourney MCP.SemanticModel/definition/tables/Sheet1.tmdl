@@ -1,0 +1,389 @@
+table Sheet1
+	lineageTag: 339bdd7a-be64-4a30-a7d1-e087aa549bd1
+
+	/// Count of distinct tournament-year records.
+	measure 'Total Tournaments' = COUNTROWS(SUMMARIZE(Sheet1, Sheet1[Tournament], Sheet1[Year]))
+		formatString: 0
+		lineageTag: 411189c4-d896-4fa6-b13b-54bbb33a0fa7
+
+	measure 'Unique Champions' = CALCULATE(DISTINCTCOUNT(FinalistResults[Team]), FinalistResults[Result] = "Champion")
+		formatString: 0
+		lineageTag: bdab56f4-8d58-469c-b4d8-0185ec5e67ab
+
+	/// Count of source venue labels, not unique countries.
+	measure 'Unique Venues' = DISTINCTCOUNT(Sheet1[Venue])
+		formatString: 0
+		lineageTag: bed5658f-1e35-402f-99ae-80493347875d
+
+	measure 'Championship Count' = VAR n = CALCULATE(COUNTROWS(FinalistResults), FinalistResults[Result] = "Champion") RETURN IF(n = 0, BLANK(), n)
+		formatString: 0
+		lineageTag: 5a4e3d7a-b1a6-443c-8bcc-c07315c2edf6
+
+	measure 'Final Appearances' = COUNTROWS(FinalistResults)
+		formatString: 0
+		lineageTag: ab56931d-d7b1-4817-a0d6-f724e9286435
+
+	measure 'Runner-up Count' = VAR n = CALCULATE(COUNTROWS(FinalistResults), FinalistResults[Result] = "Runner-up") RETURN IF(n = 0, BLANK(), n)
+		formatString: 0
+		lineageTag: 35acb3cd-5303-4d74-8e84-262442182609
+
+	measure 'Most Successful Team' = VAR Teams = FILTER(VALUES(FinalistResults[Team]), [Titles] > 0) VAR Ranked = ADDCOLUMNS(Teams, "TitleCount", [Titles]) VAR TopTeam = TOPN(1, Ranked, [TitleCount], DESC, FinalistResults[Team], ASC) RETURN CONCATENATEX(TopTeam, FinalistResults[Team], ", ")
+		lineageTag: 7a14dc91-3f21-411b-9091-5822962b120d
+
+	measure 'Latest Tournament Year' = FORMAT(MAX(Sheet1[Year]), "0")
+		lineageTag: 65541b55-b5d3-4017-932a-44b3499ac8c6
+
+	measure 'Championship Share' = DIVIDE([Titles], CALCULATE([Titles], REMOVEFILTERS(FinalistResults[Team])))
+		formatString: 0.0%
+		lineageTag: 2a309e01-0b04-4b73-a838-71e49d08aa0b
+
+	measure 'Known Player of Tournament Awards' = COUNTROWS(FILTER(Sheet1, NOT ISBLANK(Sheet1[Player_of_Tournament]) && Sheet1[Player_of_Tournament] <> "-"))
+		formatString: 0
+		lineageTag: 45d5169f-89b3-41c1-8939-f707abcc7142
+
+	measure Titles = CALCULATE(COUNTROWS(FinalistResults), FinalistResults[Result] = "Champion")
+		formatString: 0
+		lineageTag: 2786e6b2-d806-419f-b834-bf1c3e839ca3
+
+	measure Finals = COUNTROWS(FinalistResults)
+		formatString: 0
+		lineageTag: 922b8db4-6ee5-494d-a591-d9f79350863a
+
+	measure 'Final Win Rate' = DIVIDE([Titles], [Finals])
+		formatString: 0.0%
+		lineageTag: b6ebb0f4-84a7-4ce2-a422-f1e6fc9d240f
+
+	measure 'Tournament Type Count' = DISTINCTCOUNT(Sheet1[Tournament])
+		formatString: 0
+		lineageTag: 45100540-1334-4f36-8e1b-9a3ca027addf
+
+	measure 'Known Final Players' = COUNTROWS(FILTER(Sheet1, NOT ISBLANK(Sheet1[Match_Winner_Final]) && Sheet1[Match_Winner_Final] <> "-"))
+		formatString: 0
+		lineageTag: 6465666a-4c0e-49ca-b9a9-0a09724d30dd
+
+	measure 'Known POT Awards' = COUNTROWS(FILTER(Sheet1, NOT ISBLANK(Sheet1[Player_of_Tournament]) && Sheet1[Player_of_Tournament] <> "-"))
+		formatString: 0
+		lineageTag: 1d04bc2e-219d-40b4-a08d-7e6bc5d9e113
+
+	/// Winner label for the hovered tournament edition.
+	measure 'Timeline Winner' = VAR W = SELECTEDVALUE(Sheet1[Winner]) RETURN IF(W = "IND/SL Joint", "India & Sri Lanka (shared title)", W)
+		lineageTag: d35098db-d0d2-4cc2-9b04-52d4186d158d
+
+	/// Runner-up for the hovered tournament edition, with missing source values labeled.
+	measure 'Timeline Runner-up' = VAR v = SELECTEDVALUE ( Sheet1[Runner-up] ) RETURN IF ( ISBLANK ( v ) || v = "-", "Not recorded", v )
+		lineageTag: fc824d52-c3a6-471e-aa89-fcc1550989f9
+
+	/// Source venue label for the hovered tournament edition.
+	measure 'Timeline Venue' = VAR v = SELECTEDVALUE ( Sheet1[Venue] ) RETURN IF ( ISBLANK ( v ) || v = "-", "Not recorded", v )
+		lineageTag: ae93b06d-d437-4d55-bc59-67f9a0bab454
+
+	/// Award name from the source for that edition. The ODI World Cup did not present an official Player of the Tournament award before 1992.
+	measure 'Timeline Player of Tournament' =
+			VAR p = SELECTEDVALUE ( Sheet1[Player_of_Tournament] )
+			VAR y = SELECTEDVALUE ( Sheet1[Year] )
+			VAR t = SELECTEDVALUE ( Sheet1[Tournament] )
+			RETURN SWITCH ( TRUE (), ISBLANK ( y ), "Choose an edition", t = "ODI World Cup" && y < 1992, "No official award in this edition", ISBLANK ( p ) || p = "-", "Not recorded", p = "R. Sarwan", "Ramnaresh Sarwan", p = "T. Dilshan", "Tillakaratne Dilshan", p = "K. Pietersen", "Kevin Pietersen", p = "J. Bumrah", "Jasprit Bumrah", p )
+		lineageTag: 19a94f94-7704-4734-a86e-809cf48f2c44
+
+	/// Final match standout recorded in the source, with common abbreviations expanded.
+	measure 'Timeline Final Player' = VAR p = SELECTEDVALUE ( Sheet1[Match_Winner_Final] ) RETURN SWITCH ( TRUE (), ISBLANK ( p ) || p = "-", "Not recorded", p = "M. Amarnath", "Mohinder Amarnath", p = "A. de Silva", "Aravinda de Silva", p = "R. Jadeja", "Ravindra Jadeja", p = "K. Sangakkara", "Kumar Sangakkara", p = "C. Kieswetter", "Craig Kieswetter", p )
+		lineageTag: 05b0f68c-d575-4244-80dc-e290821ef7d2
+
+	/// Evidence-based achievement summary for the hovered edition, using recorded award, champion, and final-player fields.
+	measure 'Timeline Achievement' =
+			VAR p = [Timeline Player of Tournament]
+			VAR y = SELECTEDVALUE ( Sheet1[Year] )
+			VAR champion = [Timeline Winner]
+			VAR finalPlayer = [Timeline Final Player]
+			RETURN IF ( p = "No official award in this edition", "No official Player of the Tournament award was presented for this edition.", IF ( p = "Not recorded", "Player of the Tournament was not recorded for this edition.", "Player of the Tournament: " & p & " • " & FORMAT ( y, "0" ) & " edition" & IF ( NOT ISBLANK ( champion ), " | Champion: " & champion, "" ) & IF ( finalPlayer <> "Not recorded", " | Final spotlight: " & finalPlayer, "" ) ) )
+		lineageTag: e45d5ba2-047f-4381-9455-75a61f5b9790
+
+	/// Player of the Tournament runs and wickets looked up by tournament edition from PlayerTournamentStats; fields remain blank when not sourced.
+	measure 'Timeline Player Tournament Stats' =
+			VAR TournamentName = SELECTEDVALUE(Sheet1[Tournament])
+			VAR EditionYear = SELECTEDVALUE(Sheet1[Year])
+			VAR Runs = LOOKUPVALUE(PlayerTournamentStats[Runs], PlayerTournamentStats[Tournament], TournamentName, PlayerTournamentStats[Year], EditionYear)
+			VAR Wickets = LOOKUPVALUE(PlayerTournamentStats[Wickets], PlayerTournamentStats[Tournament], TournamentName, PlayerTournamentStats[Year], EditionYear)
+			VAR RunText = IF(NOT ISBLANK(Runs), FORMAT(Runs, "#,0") & " runs")
+			VAR WicketText = IF(NOT ISBLANK(Wickets), FORMAT(Wickets, "#,0") & " wickets")
+			RETURN
+			    IF(
+			        ISBLANK(TournamentName) || ISBLANK(EditionYear),
+			        BLANK(),
+			        SWITCH(
+			            TRUE(),
+			            NOT ISBLANK(Runs) && NOT ISBLANK(Wickets), RunText & "  •  " & WicketText,
+			            NOT ISBLANK(Runs), RunText,
+			            NOT ISBLANK(Wickets), WicketText,
+			            "Performance record unavailable"
+			        )
+			    )
+		lineageTag: 0b9dde98-3a22-42d5-a9f0-749e57bb0488
+
+	/// Direct official ICC image CDN URL for the selected Player of the Tournament portrait.
+	measure 'Timeline Player Image URL' = SELECTEDVALUE('Sheet1'[Player Image URL])
+		isHidden
+		lineageTag: 23ea226f-5d07-4b12-96f1-bc60052e7c1e
+		dataCategory: ImageUrl
+
+	/// Host, winning team, and the second player shown for the tournament edition (final-match standout).
+	measure 'Timeline Tournament Details' =
+			VAR HostName = [Timeline Venue]
+			VAR WinningTeam = [Timeline Winner]
+			VAR SecondPlayer = [Timeline Final Player]
+			RETURN
+			    "Host: " & IF ( ISBLANK ( HostName ), "Not recorded", HostName )
+			        & UNICHAR ( 10 )
+			        & "Winning Team: " & IF ( ISBLANK ( WinningTeam ), "Not recorded", WinningTeam )
+			        & UNICHAR ( 10 )
+			        & "2nd player of tournament: " & IF ( ISBLANK ( SecondPlayer ), "Not recorded", SecondPlayer )
+		isHidden
+		lineageTag: d498e434-4565-426f-8cb0-3ebdd721361c
+
+	/// Champion campaign profile for selected year; infers the sole event in that year or asks for the tournament if multiple events share it.
+	measure 'Latest Edition Champion Profile' =
+			VAR Y = SELECTEDVALUE ( Sheet1[Year] )
+			VAR SelectedTournament = SELECTEDVALUE ( DimTournament[Tournament] )
+			VAR TournamentFromYear =
+			    CALCULATE (
+			        SELECTEDVALUE ( Sheet1[Tournament] ),
+			        REMOVEFILTERS ( DimTournament ),
+			        FILTER ( ALL ( Sheet1 ), Sheet1[Year] = Y )
+			    )
+			VAR T = COALESCE ( SelectedTournament, TournamentFromYear )
+			VAR TournamentCount =
+			    CALCULATE (
+			        DISTINCTCOUNT ( Sheet1[Tournament] ),
+			        FILTER ( ALL ( Sheet1 ), Sheet1[Year] = Y )
+			    )
+			VAR R =
+			    FILTER ( ALL ( Sheet1 ), Sheet1[Tournament] = T && Sheet1[Year] = Y )
+			VAR TeamName = MAXX ( R, Sheet1[Winner] )
+			VAR Profile =
+			    SWITCH (
+			        T & "|" & FORMAT ( Y, "0" ),
+			        "ODI World Cup|1975", "Captain  Clive Lloyd" & UNICHAR ( 10 ) & "Runs scored  Not sourced" & UNICHAR ( 10 ) & "Wickets taken  Not sourced" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  Alvin Kallicharran  •  197" & UNICHAR ( 10 ) & "Top wicket-taker  Bernard Julien / Keith Boyce  •  10 each",
+			        "ODI World Cup|2023", "Captain  Pat Cummins" & UNICHAR ( 10 ) & "Runs scored  3,087" & UNICHAR ( 10 ) & "Wickets taken  93" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  David Warner  •  535" & UNICHAR ( 10 ) & "Top wicket-taker  Adam Zampa  •  23",
+			        "T20 World Cup|2024", "Captain  Rohit Sharma" & UNICHAR ( 10 ) & "Runs scored  1,256" & UNICHAR ( 10 ) & "Wickets taken  68" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  Rohit Sharma  •  257" & UNICHAR ( 10 ) & "Top wicket-taker  Arshdeep Singh  •  17",
+			        "Champions Trophy|2025", "Captain  Rohit Sharma" & UNICHAR ( 10 ) & "Runs scored  1,210" & UNICHAR ( 10 ) & "Wickets taken  43" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  Shreyas Iyer  •  243" & UNICHAR ( 10 ) & "Top wicket-taker  Varun Chakravarthy  •  9",
+			        "T20 World Cup|2009", "Captain  Younis Khan" & UNICHAR ( 10 ) & "Team totals  990 runs | 52 wickets" & UNICHAR ( 10 ) & "Top batter  Kamran Akmal  •  188" & UNICHAR ( 10 ) & "Top bowler  Umar Gul  •  13",
+			        "T20 World Cup|2022", "Captain  Jos Buttler" & UNICHAR ( 10 ) & "Team totals  849 runs | 48 wickets" & UNICHAR ( 10 ) & "Top batter  Jos Buttler  •  225" & UNICHAR ( 10 ) & "Top bowler  Sam Curran  •  13",
+			        "Captain  Not sourced for this edition" & UNICHAR ( 10 ) & "Runs scored  Not sourced" & UNICHAR ( 10 ) & "Wickets taken  Not sourced" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Tournament leaders  Not sourced for this edition"
+			    )
+			VAR MultiTournamentSections =
+			    CONCATENATEX (
+			        SUMMARIZE (
+			            FILTER ( ALL ( Sheet1 ), Sheet1[Year] = Y ),
+			            Sheet1[Tournament],
+			            "ChampionTeam", MAX ( Sheet1[Winner] )
+			        ),
+			        UPPER ( Sheet1[Tournament] ) & "  •  " & FORMAT ( Y, "0" )
+			            & UNICHAR ( 10 ) & "CHAMPION"
+			            & UNICHAR ( 10 ) & [ChampionTeam]
+			            & UNICHAR ( 10 ) & "Campaign profile details are not recorded for this edition.",
+			        UNICHAR ( 10 ) & UNICHAR ( 10 ),
+			        Sheet1[Tournament], ASC
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( Y ),
+			        "Choose an edition year above.",
+			        IF (
+			            ISBLANK ( T ) && TournamentCount > 1,
+			            MultiTournamentSections,
+			            IF (
+			                ISBLANK ( T ),
+			                "No tournament is recorded for this year.",
+			                IF (
+			                    ISBLANK ( TeamName ),
+			                    "No champion recorded for this edition",
+			                    IF ( T = "Champions Trophy" && Y = 2002, "CHAMPIONS TROPHY  •  2002" & UNICHAR ( 10 ) & "SHARED CHAMPIONS" & UNICHAR ( 10 ) & "India" & UNICHAR ( 10 ) & "Sri Lanka" & UNICHAR ( 10 ) & "Campaign profile details are not recorded for this edition.", TeamName & "  •  " & FORMAT ( Y, "0" ) & UNICHAR ( 10 ) & Profile )
+			                )
+			            )
+			        )
+			    )
+		lineageTag: 6ad1cc9f-4da4-4d7d-a5d9-880fcd3e8b69
+
+	/// Runner-up campaign profile for selected year; infers the sole event in that year or asks for the tournament if multiple events share it.
+	measure 'Latest Edition Runner-up Profile' =
+			VAR Y = SELECTEDVALUE ( Sheet1[Year] )
+			VAR SelectedTournament = SELECTEDVALUE ( DimTournament[Tournament] )
+			VAR TournamentFromYear =
+			    CALCULATE (
+			        SELECTEDVALUE ( Sheet1[Tournament] ),
+			        REMOVEFILTERS ( DimTournament ),
+			        FILTER ( ALL ( Sheet1 ), Sheet1[Year] = Y )
+			    )
+			VAR T = COALESCE ( SelectedTournament, TournamentFromYear )
+			VAR TournamentCount =
+			    CALCULATE (
+			        DISTINCTCOUNT ( Sheet1[Tournament] ),
+			        FILTER ( ALL ( Sheet1 ), Sheet1[Year] = Y )
+			    )
+			VAR R =
+			    FILTER ( ALL ( Sheet1 ), Sheet1[Tournament] = T && Sheet1[Year] = Y )
+			VAR TeamName = MAXX ( R, Sheet1[Runner-up] )
+			VAR Profile =
+			    SWITCH (
+			        T & "|" & FORMAT ( Y, "0" ),
+			        "ODI World Cup|1975", "Captain  Ian Chappell" & UNICHAR ( 10 ) & "Runs scored  Not sourced" & UNICHAR ( 10 ) & "Wickets taken  Not sourced" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  Alan Turner  •  201" & UNICHAR ( 10 ) & "Top wicket-taker  Gary Gilmour  •  11",
+			        "ODI World Cup|2023", "Captain  Rohit Sharma" & UNICHAR ( 10 ) & "Runs scored  3,160" & UNICHAR ( 10 ) & "Wickets taken  100" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  Virat Kohli  •  765" & UNICHAR ( 10 ) & "Top wicket-taker  Mohammed Shami  •  24",
+			        "T20 World Cup|2024", "Captain  Aiden Markram" & UNICHAR ( 10 ) & "Runs scored  1,124" & UNICHAR ( 10 ) & "Wickets taken  70" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  Quinton de Kock  •  243" & UNICHAR ( 10 ) & "Top wicket-taker  Anrich Nortje  •  15",
+			        "Champions Trophy|2025", "Captain  Mitchell Santner" & UNICHAR ( 10 ) & "Runs scored  1,321" & UNICHAR ( 10 ) & "Wickets taken  42" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Top run-scorer  Rachin Ravindra  •  263" & UNICHAR ( 10 ) & "Top wicket-taker  Matt Henry  •  10",
+			        "T20 World Cup|2009", "Captain  Kumar Sangakkara" & UNICHAR ( 10 ) & "Team totals  1,100 runs | 52 wickets" & UNICHAR ( 10 ) & "Top batter  Tillakaratne Dilshan  •  317" & UNICHAR ( 10 ) & "Top bowlers  Ajantha Mendis / Lasith Malinga  •  12 each",
+			        "T20 World Cup|2022", "Captain  Babar Azam" & UNICHAR ( 10 ) & "Team totals  986 runs | 49 wickets" & UNICHAR ( 10 ) & "Top batters  Mohammad Rizwan / Shan Masood  •  175 each" & UNICHAR ( 10 ) & "Top bowlers  Shaheen Afridi / Shadab Khan  •  11 each",
+			        "Captain  Not sourced for this edition" & UNICHAR ( 10 ) & "Runs scored  Not sourced" & UNICHAR ( 10 ) & "Wickets taken  Not sourced" & UNICHAR ( 10 ) & UNICHAR ( 10 ) & "Tournament leaders  Not sourced for this edition"
+			    )
+			VAR MultiTournamentSections =
+			    CONCATENATEX (
+			        SUMMARIZE (
+			            FILTER ( ALL ( Sheet1 ), Sheet1[Year] = Y ),
+			            Sheet1[Tournament],
+			            "RunnerUpTeam", MAX ( Sheet1[Runner-up] )
+			        ),
+			        UPPER ( Sheet1[Tournament] ) & "  •  " & FORMAT ( Y, "0" )
+			            & UNICHAR ( 10 ) & "RUNNER-UP"
+			            & UNICHAR ( 10 ) & [RunnerUpTeam]
+			            & UNICHAR ( 10 ) & "Campaign profile details are not recorded for this edition.",
+			        UNICHAR ( 10 ) & UNICHAR ( 10 ),
+			        Sheet1[Tournament], ASC
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( Y ),
+			        "Choose an edition year above.",
+			        IF (
+			            ISBLANK ( T ) && TournamentCount > 1,
+			            MultiTournamentSections,
+			            IF (
+			                ISBLANK ( T ),
+			                "No tournament is recorded for this year.",
+			                IF ( T = "Champions Trophy" && Y = 2002, "CHAMPIONS TROPHY  •  2002" & UNICHAR ( 10 ) & "NO RUNNER-UP" & UNICHAR ( 10 ) & "India and Sri Lanka shared the title after rain.", IF ( ISBLANK ( TeamName ) || TeamName = "-", "No runner-up recorded for this edition", TeamName & "  •  " & FORMAT ( Y, "0" ) & UNICHAR ( 10 ) & Profile ) )
+			            )
+			        )
+			    )
+		lineageTag: 790819e3-073b-4aef-ac1e-ab3b62eb3a33
+
+	/// Shows the year selected in the existing page-level Year filter; prompts when no single edition year is selected.
+	measure 'Selected Edition Year' =
+			VAR y = SELECTEDVALUE ( Sheet1[Year] )
+			RETURN IF ( ISBLANK ( y ), "Select year", FORMAT ( y, "0" ) )
+		lineageTag: 40d2b6a8-62de-43e3-8258-2225718100cc
+
+	/// Separates same-year tournaments into distinct timeline lanes without changing their true year.
+	measure 'Timeline Tournament Lane' = SWITCH(SELECTEDVALUE(Sheet1[Tournament]), "ODI World Cup", 1, "T20 World Cup", 2, "Champions Trophy", 3)
+		formatString: 0
+		lineageTag: 57e8584d-8334-4480-bf95-c9e0a32c60ac
+
+	column Tournament
+		dataType: string
+		lineageTag: 2177d7f6-2d07-487f-adae-3a1414fbf036
+		summarizeBy: none
+		sourceColumn: Tournament
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 3521956f-0e6c-401e-b8a7-bafa6830d635
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Venue
+		dataType: string
+		lineageTag: e2bb0a7b-080b-4338-9bb6-7ecc3361646b
+		summarizeBy: none
+		sourceColumn: Venue
+
+		annotation SummarizationSetBy = Automatic
+
+	column Winner
+		dataType: string
+		lineageTag: 6c1394e4-b178-44a3-b4d1-c1f8e541004e
+		summarizeBy: none
+		sourceColumn: Winner
+
+		annotation SummarizationSetBy = Automatic
+
+	column Runner-up
+		dataType: string
+		lineageTag: 6f252890-0b11-47bd-a491-cee9429dcf52
+		summarizeBy: none
+		sourceColumn: Runner-up
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semi-Finalists
+		dataType: string
+		lineageTag: b8a5126d-f207-490e-977a-53f8a8068ca2
+		summarizeBy: none
+		sourceColumn: Semi-Finalists
+
+		annotation SummarizationSetBy = Automatic
+
+	column Match_Winner_Final
+		dataType: string
+		lineageTag: 1283a9e3-679e-463c-8d99-b598428f488e
+		summarizeBy: none
+		sourceColumn: Match_Winner_Final
+
+		annotation SummarizationSetBy = Automatic
+
+	column Player_of_Tournament
+		dataType: string
+		lineageTag: 3058e8d6-8b0e-4f0f-90e5-0e47a4220691
+		summarizeBy: none
+		sourceColumn: Player_of_Tournament
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Official ICC image URL for the recorded Player of the Tournament. Uses ICC player profile portraits where available and ICC editorial images for legacy players; blank where the award was not recorded.
+	column 'Player Image URL' =
+			SWITCH ( 'Sheet1'[Player_of_Tournament],
+			    "Jacques Kallis", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/141.png",
+			    "Chris Gayle", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/1201.png",
+			    "Ricky Ponting", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/2394.png",
+			    "Shikhar Dhawan", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/3722.png",
+			    "Hasan Ali", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/64306.png",
+			    "Rachin Ravindra", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/66053.png",
+			    "Sanath Jayasuriya", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/1621.png",
+			    "Sachin Tendulkar", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/2962.png",
+			    "Yuvraj Singh", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/3314.png",
+			    "Mitchell Starc", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/10053.png",
+			    "Kane Williamson", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/4330.png",
+			    "Virat Kohli", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/3993.png",
+			    "Shahid Afridi", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/2688.png",
+			    "T. Dilshan", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/978.png",
+			    "David Warner", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/5380.png",
+			    "Sam Curran", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/65584.png",
+			    "J. Bumrah", "https://images.icc-cricket.com/image/upload/t_player-headshot-portrait-lg-webp/prd/assets/players/generic/colored/63755.png",
+			    "R. Sarwan", "https://images.icc-cricket.com/image/upload/t_ratio21_9-size30-webp/prd/nzrlzwb5peocwyw7nmtq",
+			    "Martin Crowe", "https://images.icc-cricket.com/image/upload/t_ratio21_9-size30-webp/prd/vwstfkje2g2qfwymidgh",
+			    "Lance Klusener", "https://images.icc-cricket.com/image/upload/t_ratio21_9-size30-webp/prd/bbh1q3euktd1b5f9qmut",
+			    "Glenn McGrath", "https://images.icc-cricket.com/image/upload/t_ratio16_9-size30-webp/prd/ckiugwq1j26anlpb6kjf",
+			    "K. Pietersen", "https://images.icc-cricket.com/image/upload/t_ratio16_9-size30-webp/prd/spyhucv5fckppzziqewb",
+			    "Shane Watson", "https://images.icc-cricket.com/image/upload/t_ratio16_9-size30-webp/prd/wc5ytpgkcgqkmbvbkhzf",
+			    BLANK ()
+			)
+		dataType: string
+		isHidden
+		lineageTag: f9802741-5c3e-4645-8b35-c1e0b47a99b8
+		dataCategory: ImageUrl
+		summarizeBy: none
+
+	partition Sheet1 = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Nikhil RK\Desktop\TABLEAU\9. CWC (75-22)\DataSet\icc_dataset.xlsx"), null, true),
+				    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Tournament", type text}, {"Year", Int64.Type}, {"Venue", type text}, {"Winner", type text}, {"Runner-up", type text}, {"Semi-Finalists", type text}, {"Match_Winner_Final", type text}, {"Player_of_Tournament", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

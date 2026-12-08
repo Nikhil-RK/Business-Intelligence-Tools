@@ -1,0 +1,45 @@
+/// Edition-level Player of the Tournament runs and wickets, sourced from the maintained verification CSV; blanks remain null when no statistic is documented.
+table PlayerTournamentStats
+	lineageTag: c861986d-f837-4594-b1c0-d8896a4ca698
+
+	column PlayerOfTournament
+		dataType: string
+		lineageTag: d5d9a125-78a4-4915-9a96-1d68b0bd2f7a
+		sourceColumn: PlayerOfTournament
+
+	column Runs
+		dataType: int64
+		lineageTag: bdd903ab-4439-443e-964e-7daffeea6500
+		sourceColumn: Runs
+
+	column SourceURL
+		dataType: string
+		lineageTag: cb1a245a-c6b9-4516-8cd6-c9ef2e483864
+		sourceColumn: SourceURL
+
+	column Tournament
+		dataType: string
+		lineageTag: 7db7f78c-f4a2-4888-a2b8-67e4f80a8cd1
+		sourceColumn: Tournament
+
+	column Wickets
+		dataType: int64
+		lineageTag: d8f70686-8f99-466b-b92f-e416190c57c4
+		sourceColumn: Wickets
+
+	column Year
+		dataType: int64
+		lineageTag: f2772469-d997-4053-a3e9-fbe0d3ea5b3a
+		sourceColumn: Year
+
+	partition PlayerTournamentStats = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Nikhil RK\Documents\ChatGPT\First_MCP\ICC_Tourney_Dashboard_Audit_20261205\ICC Tourney MCP Dataset\Player_Tournament_Stats.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"PlayerOfTournament", type text}, {"Runs", Int64.Type}, {"SourceURL", type text}, {"Tournament", type text}, {"Wickets", Int64.Type}, {"Year", Int64.Type}}),
+				    Cleaned = Table.TransformColumns(Typed, {{"PlayerOfTournament", Text.Trim, type text}, {"SourceURL", Text.Trim, type text}, {"Tournament", Text.Trim, type text}})
+				in
+				    Cleaned
+

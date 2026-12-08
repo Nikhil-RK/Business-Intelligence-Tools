@@ -1,0 +1,8 @@
+relationship Rel_DimTournament_Sheet1_Tournament
+	fromColumn: Sheet1.Tournament
+	toColumn: DimTournament.Tournament
+
+relationship Rel_DimTournament_FinalistResults_Tournament
+	fromColumn: FinalistResults.Tournament
+	toColumn: DimTournament.Tournament
+

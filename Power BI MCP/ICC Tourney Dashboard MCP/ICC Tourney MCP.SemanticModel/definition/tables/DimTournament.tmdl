@@ -1,0 +1,22 @@
+/// Tournament labels in BCCI dashboard display order.
+table DimTournament
+	lineageTag: 1191482d-90bd-4cdc-984d-e0cc1c5c2cdd
+
+	column Tournament
+		lineageTag: 7e4b7780-a725-477a-b89b-7eab97767eaa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tournament]
+		sortByColumn: 'Tournament Order'
+
+	column 'Tournament Order'
+		isHidden
+		lineageTag: 0549c896-e04d-4752-ab3c-4cb5a81e7e33
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tournament Order]
+
+	partition DimTournament = calculated
+		mode: import
+		source = DATATABLE ( "Tournament", STRING, "Tournament Order", INTEGER, { { "ODI World Cup", 1 }, { "T20 World Cup", 2 }, { "Champions Trophy", 3 } } )
+

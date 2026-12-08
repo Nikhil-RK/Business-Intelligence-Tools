@@ -1,0 +1,21 @@
+table DimTeam
+	lineageTag: 4ef4917b-9d9a-413b-8a24-13eaa5a8c444
+
+	column Team
+		dataType: string
+		isNullable: false
+		lineageTag: f126a19a-b880-44fe-bb25-d9e421f77ed8
+		sourceColumn: Team
+
+	partition DimTeam = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Nikhil RK\Documents\ChatGPT\First_MCP\ICC_Legacy_PowerBI\DimTeam.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Team", type text}}),
+				    Trimmed = Table.TransformColumns(Typed, {{"Team", Text.Trim, type text}}),
+				    DistinctTeams = Table.Distinct(Trimmed)
+				in
+				    DistinctTeams
+

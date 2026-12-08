@@ -1,0 +1,49 @@
+table FinalistResults
+	lineageTag: d4c38caf-a21b-43ed-afe9-79b5cbc82539
+
+	column Tournament
+		lineageTag: c0f29575-9bd8-4910-827b-9b09217de5a8
+		isNameInferred
+		sourceColumn: [Tournament]
+
+	column Year
+		lineageTag: d1ed705f-aa5a-4fb2-a4d0-814592303137
+		isNameInferred
+		sourceColumn: [Year]
+
+	column Team
+		lineageTag: 396c0951-7f62-43f4-8638-7e20ea1221da
+		isNameInferred
+		sourceColumn: [Team]
+
+	column Result
+		lineageTag: 2288a800-8fc6-48f5-aacb-c859b2241e47
+		isNameInferred
+		sourceColumn: [Result]
+
+	partition FinalistResults = calculated
+		mode: import
+		source =
+				UNION(
+				    SELECTCOLUMNS(
+				        FILTER(Sheet1, Sheet1[Winner] <> "-" && Sheet1[Winner] <> "IND/SL Joint"),
+				        "Tournament", Sheet1[Tournament], "Year", Sheet1[Year],
+				        "Team", Sheet1[Winner], "Result", "Champion"
+				    ),
+				    SELECTCOLUMNS(
+				        FILTER(Sheet1, Sheet1[Winner] = "IND/SL Joint"),
+				        "Tournament", Sheet1[Tournament], "Year", Sheet1[Year],
+				        "Team", "India", "Result", "Champion"
+				    ),
+				    SELECTCOLUMNS(
+				        FILTER(Sheet1, Sheet1[Winner] = "IND/SL Joint"),
+				        "Tournament", Sheet1[Tournament], "Year", Sheet1[Year],
+				        "Team", "Sri Lanka", "Result", "Champion"
+				    ),
+				    SELECTCOLUMNS(
+				        FILTER(Sheet1, Sheet1[Runner-up] <> "-" && Sheet1[Runner-up] <> ""),
+				        "Tournament", Sheet1[Tournament], "Year", Sheet1[Year],
+				        "Team", Sheet1[Runner-up], "Result", "Runner-up"
+				    )
+				)
+

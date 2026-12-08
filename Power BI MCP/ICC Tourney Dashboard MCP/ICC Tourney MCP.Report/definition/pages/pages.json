@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "77780004a00fe0542261",
+    "PlayerProfileTooltip"
+  ],
+  "activePageName": "77780004a00fe0542261"
+}
