@@ -1,0 +1,79 @@
+table Players
+	lineageTag: 3d228422-f91b-42ad-97b7-3262cdc0246c
+
+	column PlayerName
+		dataType: string
+		lineageTag: f9425109-a49a-4856-a499-1e2f0f503193
+		summarizeBy: none
+		sourceColumn: PlayerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChampionshipDivision
+		dataType: string
+		lineageTag: 3b212f6e-19f2-4044-8cbe-5829a0779bea
+		summarizeBy: none
+		sourceColumn: ChampionshipDivision
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: 1e897097-5e99-439e-bc37-60d5349d3595
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column BirthDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e167680c-a4da-4f2f-b693-2f683deaa464
+		summarizeBy: none
+		sourceColumn: BirthDate
+
+		variation Variation
+			isDefault
+			relationship: cf4944d4-091d-402f-b267-71e21d9e946b
+			defaultHierarchy: LocalDateTable_28652b2c-850f-4fff-8178-8a26d8173654.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PlayerImageURL
+		dataType: string
+		lineageTag: a9be4474-b492-4175-a67f-5d259dbfa2b3
+		summarizeBy: none
+		sourceColumn: PlayerImageURL
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImageSourceURL
+		dataType: string
+		lineageTag: 9ef788c5-17c6-4424-9a37-11563781b8ac
+		summarizeBy: none
+		sourceColumn: ImageSourceURL
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImageRightsNote
+		dataType: string
+		lineageTag: 22910861-5c6b-470d-84bc-afef099cf569
+		summarizeBy: none
+		sourceColumn: ImageRightsNote
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Players = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Nikhil RK\Desktop\Power BI + ChatGPT\World Chess Dashboard MCP\World Chess Dataset\Players.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"PlayerName", type text}, {"ChampionshipDivision", type text}, {"Gender", type text}, {"BirthDate", type date}, {"PlayerImageURL", type text}, {"ImageSourceURL", type text}, {"ImageRightsNote", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

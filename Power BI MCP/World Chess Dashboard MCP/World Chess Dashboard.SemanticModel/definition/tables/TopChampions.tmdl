@@ -1,0 +1,172 @@
+table TopChampions
+	lineageTag: 89300980-7a02-4836-a44c-f3c8f1fdf9f9
+
+	/// Champion name for a player hover tooltip.
+	measure 'Player Tooltip Name' = SELECTEDVALUE(TopChampions[PlayerName])
+		lineageTag: d87cfee1-8b8d-4c1f-82f1-11bbbe6fd8c1
+
+	/// Top 10 all-time rank shown on the player hover tooltip.
+	measure 'Player Tooltip Rank' = SELECTEDVALUE(TopChampions[Rank])
+		formatString: 0
+		lineageTag: 113c1695-a003-418f-a070-571d8a3648dc
+
+	/// Total Classical, Rapid, and Blitz title competitions for the champion in the hover context.
+	measure 'Player Tooltip Total Titles' = MAX(TopChampions[TotalTitles])
+		formatString: #,0
+		lineageTag: 592b8db5-b085-44a3-ac17-fa27e61152d0
+
+	/// Open division title competitions across Classical, Rapid, and Blitz in the champion hover card.
+	measure 'Player Tooltip Open Titles' = MAX(TopChampions[OpenTitles])
+		formatString: #,0
+		lineageTag: 269473ab-a380-4d85-8881-3c133e658aba
+
+	/// Women division title competitions across Classical, Rapid, and Blitz in the champion hover card.
+	measure 'Player Tooltip Women Titles' = MAX(TopChampions[WomenTitles])
+		formatString: #,0
+		lineageTag: c5c3f3e3-09a8-4cd0-814b-69422b4be673
+
+	/// Recorded championship title years for the champion in the hover context.
+	measure 'Player Tooltip Title Years' = SELECTEDVALUE(TopChampions[TitleYears])
+		lineageTag: c002409a-f9b3-4378-aa15-2edfd35c91ba
+
+	/// Division summary for the champion in the hover context.
+	measure 'Player Tooltip Division' = SELECTEDVALUE(TopChampions[DivisionSummary])
+		lineageTag: ef143f33-6135-4551-a625-8621a1905ed7
+
+	/// Approximate age at last recorded classical title event; birth year is approximate where noted.
+	measure 'Player Tooltip Approx Age' = MAX(TopChampions[ApproxAgeAtLastTitle])
+		formatString: 0
+		lineageTag: 6a1b2f19-72dd-4762-9b0b-da84ce2af073
+
+	/// Public portrait URL for the champion; use as image URL on a tooltip page.
+	measure 'Player Tooltip Portrait URL' = SELECTEDVALUE(TopChampions[PortraitURL])
+		lineageTag: 95b794b7-594c-4a5b-bc1f-d3ca211b32b4
+		dataCategory: ImageUrl
+
+	/// Biography source URL for the champion.
+	measure 'Player Tooltip Biography URL' = SELECTEDVALUE(TopChampions[BioSourceURL])
+		lineageTag: 03afb30f-02b0-4b4a-92d9-de4f27571b71
+		dataCategory: WebUrl
+
+	/// Classical world title competitions for the champion in the hover context.
+	measure 'Player Tooltip Classical Titles' = MAX(TopChampions[TitleEvents])
+		lineageTag: 26bb7cbf-16b1-4063-b1d8-e31829dee852
+
+	/// Rapid world title competitions for the champion in the hover context.
+	measure 'Player Tooltip Rapid Titles' = MAX(TopChampions[RapidTitles])
+		lineageTag: dddfbffa-07fe-4562-9884-f1b0705e02d4
+
+	/// Blitz world title competitions for the champion in the hover context.
+	measure 'Player Tooltip Blitz Titles' = MAX(TopChampions[BlitzTitles])
+		lineageTag: 16437bb8-6b97-456d-a492-e7b7294b7a27
+
+	column Rank
+		dataType: int64
+		lineageTag: ee7f2924-3815-47d0-8072-f17ff6d2345d
+		summarizeBy: none
+		sourceColumn: Rank
+
+	column PlayerName
+		dataType: string
+		isKey
+		lineageTag: 52d0841a-f3fb-4903-9392-d38c5253c645
+		summarizeBy: none
+		sourceColumn: PlayerName
+
+	column TitleEvents
+		dataType: int64
+		lineageTag: 31293a0b-ee30-4eee-a0f7-ddd5a6b7f9a2
+		summarizeBy: sum
+		sourceColumn: TitleEvents
+
+	column OpenTitles
+		dataType: int64
+		lineageTag: e2ad4859-202f-4602-a8ab-cbcc75a6b987
+		summarizeBy: sum
+		sourceColumn: OpenTitles
+
+	column WomenTitles
+		dataType: int64
+		lineageTag: d06a1793-9f06-4074-aa2d-439c91313206
+		summarizeBy: sum
+		sourceColumn: WomenTitles
+
+	column FirstTitleYear
+		dataType: int64
+		lineageTag: 0ef4cff3-83c9-4eb2-b40c-80dc10ff2d60
+		summarizeBy: none
+		sourceColumn: FirstTitleYear
+
+	column LastTitleYear
+		dataType: int64
+		lineageTag: bb72a64b-1b6b-43c2-8e35-5a57fbbfcc66
+		summarizeBy: none
+		sourceColumn: LastTitleYear
+
+	column TitleYears
+		dataType: string
+		lineageTag: 14884acb-3cf8-4e3b-a505-325bfe870ab6
+		summarizeBy: none
+		sourceColumn: TitleYears
+
+	column DivisionSummary
+		dataType: string
+		lineageTag: 3e0b3ec6-eb65-4584-91cb-f3637e2f9b2a
+		summarizeBy: none
+		sourceColumn: DivisionSummary
+
+	column BirthYear
+		dataType: int64
+		lineageTag: 529b1bac-ff7c-4f97-9481-5dc8ccd49efe
+		summarizeBy: none
+		sourceColumn: BirthYear
+
+	column ApproxAgeAtLastTitle
+		dataType: int64
+		lineageTag: 4015f4a7-3edc-4aa0-89a1-1868c14da2fb
+		summarizeBy: none
+		sourceColumn: ApproxAgeAtLastTitle
+
+	column BioSourceURL
+		dataType: string
+		lineageTag: 81a2b165-b2a9-477d-bc5d-78fdeb39ec4a
+		summarizeBy: none
+		sourceColumn: BioSourceURL
+
+	column PortraitURL
+		dataType: string
+		lineageTag: 9230c628-ef95-40c2-a42f-2d67e90ea865
+		summarizeBy: none
+		sourceColumn: PortraitURL
+
+	/// FIDE World Rapid champion credits for the profile, calculated from the event fact table.
+	column RapidTitles = VAR Champion = TopChampions[PlayerName] RETURN CALCULATE(COUNTROWS(Championship_Events), FILTER(ALL(Championship_Events), Championship_Events[Winner] = Champion && Championship_Events[EventFormat] = "Rapid"))
+		dataType: int64
+		formatString: #,0
+		lineageTag: d0443230-4f85-4bf0-b031-b6845fb51359
+		summarizeBy: none
+
+	/// FIDE World Blitz champion credits for the profile, calculated from the event fact table.
+	column BlitzTitles = VAR Champion = TopChampions[PlayerName] RETURN CALCULATE(COUNTROWS(Championship_Events), FILTER(ALL(Championship_Events), Championship_Events[Winner] = Champion && Championship_Events[EventFormat] = "Blitz"))
+		dataType: int64
+		formatString: #,0
+		lineageTag: 77c56166-3c11-41a0-97a1-68689e61f338
+		summarizeBy: none
+
+	/// Combined Classical, Rapid and Blitz winner credits for this top champion.
+	column TotalTitles = TopChampions[TitleEvents] + TopChampions[RapidTitles] + TopChampions[BlitzTitles]
+		dataType: int64
+		formatString: #,0
+		lineageTag: fb815675-839a-40db-adb7-def42442f034
+		summarizeBy: none
+
+	partition TopChampions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:/Users/Nikhil RK/Desktop/Power BI + ChatGPT/World Chess Dashboard MCP/World Chess Dataset/TopChampions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Rank", Int64.Type}, {"PlayerName", type text}, {"TitleEvents", Int64.Type}, {"OpenTitles", Int64.Type}, {"WomenTitles", Int64.Type}, {"FirstTitleYear", Int64.Type}, {"LastTitleYear", Int64.Type}, {"TitleYears", type text}, {"DivisionSummary", type text}, {"BirthYear", Int64.Type}, {"ApproxAgeAtLastTitle", Int64.Type}, {"BioSourceURL", type text}, {"PortraitURL", type text}})
+				in
+				    Typed
+

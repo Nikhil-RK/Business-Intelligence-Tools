@@ -1,0 +1,46 @@
+table Research_References
+	lineageTag: 2c5ffeda-e3b2-4e56-8613-c79d87e248d5
+
+	column Column1
+		dataType: string
+		lineageTag: 5652371d-9e78-4113-8152-4377e456d9ae
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column2
+		dataType: string
+		lineageTag: 1cf12e9f-4ca5-46c8-8cba-a5512a3d34de
+		summarizeBy: none
+		sourceColumn: Column2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column3
+		dataType: string
+		lineageTag: 249de73f-2e95-4e4d-8b14-669074b01110
+		summarizeBy: none
+		sourceColumn: Column3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column4
+		dataType: string
+		lineageTag: 77690a43-c8e8-4235-a21d-950eab6c279d
+		summarizeBy: none
+		sourceColumn: Column4
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Research_References = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Nikhil RK\Desktop\Power BI + ChatGPT\World Chess Dashboard MCP\World Chess Dataset\Research_References.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Championship_Events","Data_Dictionary","Data_Quality_and_Scope","Players","Research_References","TopChampions"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table Championship_Events
+ref table Data_Dictionary
+ref table Data_Quality_and_Scope
+ref table Players
+ref table Research_References
+ref table TopChampions
+ref table DateTableTemplate_e9e4c69a-ea32-484a-a8c2-8dc80f50fcdf
+ref table LocalDateTable_28652b2c-850f-4fff-8178-8a26d8173654
+
+ref cultureInfo en-US
+

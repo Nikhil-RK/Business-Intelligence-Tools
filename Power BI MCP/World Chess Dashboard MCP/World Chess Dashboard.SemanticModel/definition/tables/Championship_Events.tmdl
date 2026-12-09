@@ -1,0 +1,742 @@
+table Championship_Events
+	lineageTag: 51ffbf4e-3994-43e6-94e0-2908bf300091
+
+	/// Counts distinct championships. Split FIDE/PCA title tracks remain separate; the two 2024 Open Blitz co-winner credits count as one competition.
+	measure 'Total Championship Events' = DISTINCTCOUNT(Championship_Events[CompetitionKey])
+		formatString: #,0
+		lineageTag: 57573340-d15e-4abe-badd-84b16e4cd9fe
+
+	/// Distinct Open championship competitions in the current filter context.
+	measure 'Open Championship Events' = CALCULATE([Total Championship Events], Championship_Events[EventCategory] = "Open")
+		formatString: #,0
+		lineageTag: d2200a2c-1df0-41e5-bb02-d2a09b051495
+
+	/// Distinct Women’s championship competitions in the current filter context.
+	measure 'Women’s Championship Events' = CALCULATE([Total Championship Events], Championship_Events[EventCategory] = "Women")
+		formatString: #,0
+		lineageTag: e2d72a73-3c32-40c8-b9c9-cd5fc284ea16
+
+	/// Distinct competitions marked completed in the source.
+	measure 'Completed Events' = CALCULATE([Total Championship Events], Championship_Events[EventStatus] = "Completed")
+		formatString: #,0
+		lineageTag: 762fae24-cd00-4194-adff-69fcf7fdbe84
+
+	/// Distinct competitions with at least one non-empty champion name. Empty strings are excluded.
+	measure 'Events With a Champion' = CALCULATE([Total Championship Events], FILTER(Championship_Events, LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0))
+		formatString: #,0
+		lineageTag: 1893f5c2-f8db-40e3-9d3a-af6d8ffbe1af
+
+	/// Count of distinct non-empty champion names in the current filter context.
+	measure 'Unique Champions' = COUNTROWS(FILTER(VALUES(Championship_Events[Winner]), LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0))
+		formatString: #,0
+		lineageTag: 643823cc-f691-45af-9478-4c5a0b5b06dc
+
+	measure 'Championship Years' = DISTINCTCOUNT(Championship_Events[Date])
+		formatString: #,0
+		lineageTag: ba240aac-ceba-4334-a7c0-4a5d5d9bae11
+
+	/// Sum of sourced game counts only; blank event game counts are not imputed.
+	measure 'Recorded Games' = SUM(Championship_Events[Games])
+		formatString: #,0
+		lineageTag: 3ca5e70f-2e6e-4446-8de3-347a0d91ff47
+
+	/// Distinct competitions with a sourced game count.
+	measure 'Events With Recorded Games' = CALCULATE([Total Championship Events], FILTER(Championship_Events, NOT ISBLANK(Championship_Events[Games])))
+		formatString: #,0
+		lineageTag: c81a1fbc-0e24-4a07-a425-e9f4c652dd21
+
+	/// Distinct competitions with at least one non-empty sourced score field.
+	measure 'Events With Verified Score' = CALCULATE([Total Championship Events], FILTER(Championship_Events, LEN(TRIM(COALESCE(Championship_Events[FinalScore], ""))) > 0 || LEN(TRIM(COALESCE(Championship_Events[ClassicalScore], ""))) > 0 || LEN(TRIM(COALESCE(Championship_Events[TiebreakScore], ""))) > 0))
+		formatString: #,0
+		lineageTag: 5075b33b-1f67-4936-9c9d-5576b7eb9c40
+
+	measure 'Average Recorded Games per Event' = AVERAGEX(FILTER(Championship_Events, NOT ISBLANK(Championship_Events[Games])), Championship_Events[Games])
+		formatString: 0.0
+		lineageTag: 754a8da9-2d47-4363-a925-194a3f4ae82f
+
+	measure 'Score Coverage %' = DIVIDE([Events With Verified Score], [Total Championship Events])
+		formatString: 0.0%
+		lineageTag: a748c848-803c-4ce7-8727-f63d4edba9e7
+
+	measure 'Game Count Coverage %' = DIVIDE([Events With Recorded Games], [Total Championship Events])
+		formatString: 0.0%
+		lineageTag: 92711640-8c2f-45a3-8d30-0a277a0e18d7
+
+	/// Count of distinct non-empty country field values. Semicolon-separated multi-host country values remain grouped together and are not counted as separate countries.
+	measure 'Countries With Recorded Events' = CALCULATE(DISTINCTCOUNT(Championship_Events[Country]), FILTER(Championship_Events, LEN(TRIM(COALESCE(Championship_Events[Country], ""))) > 0))
+		formatString: #,0
+		lineageTag: ade232a7-04e0-436b-971d-6713a04ace52
+
+	/// Responds to the Players dimension through the active winner relationship.
+	measure 'Events by Selected Winner' = COUNTROWS(Championship_Events)
+		formatString: #,0
+		lineageTag: 729f0ca3-300d-439a-a9d3-bc203c8cc649
+
+	/// Uses the inactive runner-up relationship to count runner-up events by player.
+	measure 'Runner-up Appearances' = CALCULATE(COUNTROWS(Championship_Events), USERELATIONSHIP(Players[PlayerName], Championship_Events[RunnerUp]))
+		formatString: #,0
+		lineageTag: bfaa15dd-404e-4521-971e-df5ee9877a16
+
+	/// Tie-aware Open title leader by distinct championship competitions, ignoring champion and format filters.
+	measure 'Most Open Title Events By' =
+			VAR PlayerTotals =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner]) && LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0),
+			            "__Titles", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), REMOVEFILTERS(Championship_Events[EventCategory]), Championship_Events[EventCategory] = "Open")),
+			        REMOVEFILTERS(Championship_Events[Winner]), REMOVEFILTERS(Players[PlayerName]), REMOVEFILTERS(TopChampions[PlayerName]),
+			        REMOVEFILTERS(Championship_Events[EventCategory]), REMOVEFILTERS(Championship_Events[EventFormat]), REMOVEFILTERS(Championship_Events[Timeline Format]), REMOVEFILTERS(Championship_Events[TitleTrack])
+			    )
+			VAR N = MAXX(PlayerTotals,[__Titles])
+			RETURN IF(ISBLANK(N), "No titles in selected scope", CONCATENATEX(FILTER(PlayerTotals,[__Titles]=N),Championship_Events[Winner] & " (" & FORMAT([__Titles],"0") & ")", " / ", Championship_Events[Winner], ASC))
+		formatString: General
+		lineageTag: 86d31ae8-5b82-4b10-9e41-4dddb45df202
+
+	/// Tie-aware Women title leader by distinct championship competitions, including the sourced 1937 Women’s match.
+	measure 'Most Women Title Events By' =
+			VAR PlayerTotals =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner]) && LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0),
+			            "__Titles", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), REMOVEFILTERS(Championship_Events[EventCategory]), Championship_Events[EventCategory] = "Women")),
+			        REMOVEFILTERS(Championship_Events[Winner]), REMOVEFILTERS(Players[PlayerName]), REMOVEFILTERS(TopChampions[PlayerName]),
+			        REMOVEFILTERS(Championship_Events[EventCategory]), REMOVEFILTERS(Championship_Events[EventFormat]), REMOVEFILTERS(Championship_Events[Timeline Format]), REMOVEFILTERS(Championship_Events[TitleTrack])
+			    )
+			VAR N = MAXX(PlayerTotals,[__Titles])
+			RETURN IF(ISBLANK(N), "No titles in selected scope", CONCATENATEX(FILTER(PlayerTotals,[__Titles]=N),Championship_Events[Winner] & " (" & FORMAT([__Titles],"0") & ")", " / ", Championship_Events[Winner], ASC))
+		formatString: General
+		lineageTag: a5ee849b-cc32-4491-bc05-234d8dd2e752
+
+	/// Tie-aware all-format title leader by distinct championship competitions.
+	measure 'Most Title Events Overall By' =
+			VAR PlayerTotals =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner]) && LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0),
+			            "__Titles", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), REMOVEFILTERS(Championship_Events[EventCategory]), REMOVEFILTERS(Championship_Events[EventFormat]), REMOVEFILTERS(Championship_Events[Timeline Format]), REMOVEFILTERS(Championship_Events[TitleTrack]))),
+			        REMOVEFILTERS(Championship_Events[Winner]), REMOVEFILTERS(Players[PlayerName]), REMOVEFILTERS(TopChampions[PlayerName])
+			    )
+			VAR N = MAXX(PlayerTotals,[__Titles])
+			RETURN IF(ISBLANK(N), "No titles in selected scope", CONCATENATEX(FILTER(PlayerTotals,[__Titles]=N),Championship_Events[Winner] & " (" & FORMAT([__Titles],"0") & ")", " / ", Championship_Events[Winner], ASC))
+		formatString: General
+		lineageTag: d67be01a-e72f-468f-8049-62f32301584d
+
+	measure 'Open Event Wins' = CALCULATE([Total Championship Events], Championship_Events[EventCategory] = "Open")
+		formatString: #,0
+		lineageTag: 3fbe17e8-cf42-493b-988b-9ce0d3b88feb
+
+	measure 'Women Event Wins' = CALCULATE([Total Championship Events], Championship_Events[EventCategory] = "Women")
+		formatString: #,0
+		lineageTag: 7ada0b67-1bed-4308-a723-98fadd994ab6
+
+	/// Status note for FIDE World Rapid data included in the model.
+	measure 'Rapid Championship Data' = "FIDE World Rapid champion records are included in the source dataset."
+		formatString: General
+		lineageTag: 49469378-440d-498b-a06d-cc4997400eb9
+
+	/// Status note for FIDE World Blitz data included in the model.
+	measure 'Blitz Championship Data' = "FIDE World Blitz champion records are included in the source dataset."
+		formatString: General
+		lineageTag: 91b88605-e091-4887-859e-e0078d5b39d5
+
+	measure 'Chess Dashboard Headline' = "WORLD CHESS CHAMPIONSHIPS"
+		formatString: General
+		lineageTag: 8def20b8-8be2-42f4-bce2-b2cea0836cf4
+
+	/// Scope note describing the official speed-chess data already included.
+	measure 'Rapid + Blitz Scope' = "Official FIDE Rapid and Blitz events are included; title-credit records cover the years present in the source."
+		formatString: General
+		lineageTag: 1f9d7427-7ce4-4aa7-9c00-85058862d174
+
+	/// Counts event rows where the winner's approximate age is available. Ages are sourced for the top 10 champions only.
+	measure 'Events with Approximate Winner Age' = CALCULATE([Total Championship Events], FILTER(Championship_Events, NOT ISBLANK(Championship_Events[ApproximateWinnerAge])))
+		formatString: #,0
+		lineageTag: 8b1f414a-585a-4162-b529-7b86e694b74f
+
+	/// Share of official event rows with an approximate winner age; not full-coverage age data.
+	measure 'Approximate Winner Age Coverage' = DIVIDE([Events with Approximate Winner Age], [Total Championship Events])
+		formatString: 0.0%
+		lineageTag: f308e72e-4d88-4ad7-9da4-6c4b0d00694e
+
+	/// Counts event rows with a recorded host country.
+	measure 'Events with Host Country' = CALCULATE([Total Championship Events], FILTER(Championship_Events, LEN(TRIM(COALESCE(Championship_Events[Country], ""))) > 0))
+		formatString: #,0
+		lineageTag: fe8ae9c6-682a-450a-9fab-cc8f033fee6b
+
+	/// Share of official title-event rows with a recorded host country.
+	measure 'Host Country Coverage' = DIVIDE([Events with Host Country], [Total Championship Events])
+		formatString: 0.0%
+		lineageTag: a698b64b-1e89-470e-8e3a-99592990243b
+
+	/// Constant point measure used to place each official event on the timeline.
+	measure 'Timeline Point' = 1
+		formatString: 0
+		lineageTag: a1ab8a5e-cdc1-40a2-8a13-73217c393985
+
+	/// Winner for the hovered championship event.
+	measure 'Timeline Tooltip Winner' =
+			CONCATENATEX(
+			    FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner])),
+			    Championship_Events[Winner],
+			    " / ",
+			    Championship_Events[Winner], ASC
+			)
+		lineageTag: bea42b38-5e3b-43da-bf54-202fbc8ffe19
+
+	/// Sourced runner-up name(s) for the hovered year, format, and division; blank values are excluded.
+	measure 'Timeline Tooltip Runner-up' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[RunnerUp]),
+			            NOT ISBLANK(Championship_Events[RunnerUp]) &&
+			            LEN(TRIM(Championship_Events[RunnerUp])) > 0
+			        )
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[RunnerUp], " / ", Championship_Events[RunnerUp], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "Not recorded", Result)
+		lineageTag: eb8b08d3-7690-40ee-9ed1-5f8b9d517ba1
+
+	/// Approximate age of the winner at the event; available only for documented top champions.
+	measure 'Timeline Tooltip Approx Age' = MAX(Championship_Events[ApproximateWinnerAge])
+		formatString: 0
+		lineageTag: c520f0d2-b266-4366-9166-cd0cfaa2898d
+
+	/// Sourced host-country value(s) for the hovered event; blank values are excluded.
+	measure 'Timeline Tooltip Host Country' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[Country]),
+			            NOT ISBLANK(Championship_Events[Country]) &&
+			            LEN(TRIM(Championship_Events[Country])) > 0
+			        )
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[Country], " / ", Championship_Events[Country], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "Not recorded", Result)
+		lineageTag: 58f60eaa-572a-4a5f-a6ff-e9a0d7f385c1
+
+	/// Open or Women division for the hovered championship event.
+	measure 'Timeline Tooltip Division' = SELECTEDVALUE(Championship_Events[EventCategory])
+		lineageTag: 76c4ff81-d6fc-4cb9-a12d-0cd26b370752
+
+	/// Champion(s) with the most Classical world title competitions, including match, tournament and knockout eras.
+	measure 'Most Classical Won By' =
+			VAR PlayerTotals =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner]) && LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0),
+			            "__Titles", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), Championship_Events[Timeline Format] = "Classical")
+			        ),
+			        REMOVEFILTERS(Championship_Events[Winner]),
+			        REMOVEFILTERS(Players[PlayerName]),
+			        REMOVEFILTERS(TopChampions[PlayerName]),
+			        REMOVEFILTERS(Championship_Events[EventFormat]),
+			        REMOVEFILTERS(Championship_Events[Timeline Format]),
+			        REMOVEFILTERS(Championship_Events[TitleTrack])
+			    )
+			VAR MaxTitles = MAXX(PlayerTotals, [__Titles])
+			RETURN IF(ISBLANK(MaxTitles) || MaxTitles = 0, "No titles in selected scope",
+			    CONCATENATEX(FILTER(PlayerTotals, [__Titles] = MaxTitles),
+			        Championship_Events[Winner] & " (" & FORMAT([__Titles], "0") & ")",
+			        " / ", Championship_Events[Winner], ASC))
+		lineageTag: 9464b312-d0c9-459c-852c-5cf50f01eca8
+
+	/// Champion(s) with the most recorded FIDE World Rapid title competitions.
+	measure 'Most Rapid Won By' =
+			VAR PlayerTotals =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner]) && LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0),
+			            "__Titles", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), Championship_Events[Timeline Format] = "Rapid")
+			        ),
+			        REMOVEFILTERS(Championship_Events[Winner]),
+			        REMOVEFILTERS(Players[PlayerName]),
+			        REMOVEFILTERS(TopChampions[PlayerName]),
+			        REMOVEFILTERS(Championship_Events[EventFormat]),
+			        REMOVEFILTERS(Championship_Events[Timeline Format]),
+			        REMOVEFILTERS(Championship_Events[TitleTrack])
+			    )
+			VAR MaxTitles = MAXX(PlayerTotals, [__Titles])
+			RETURN IF(ISBLANK(MaxTitles) || MaxTitles = 0, "No titles in selected scope",
+			    CONCATENATEX(FILTER(PlayerTotals, [__Titles] = MaxTitles),
+			        Championship_Events[Winner] & " (" & FORMAT([__Titles], "0") & ")",
+			        " / ", Championship_Events[Winner], ASC))
+		lineageTag: bd8b32d1-b9c6-4dc7-a0d2-a724344bcdc8
+
+	/// Champion(s) with the most recorded FIDE World Blitz title competitions; a shared competition gives one credit to each co-winner.
+	measure 'Most Blitz Won By' =
+			VAR PlayerTotals =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner]) && LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0),
+			            "__Titles", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), Championship_Events[Timeline Format] = "Blitz")
+			        ),
+			        REMOVEFILTERS(Championship_Events[Winner]),
+			        REMOVEFILTERS(Players[PlayerName]),
+			        REMOVEFILTERS(TopChampions[PlayerName]),
+			        REMOVEFILTERS(Championship_Events[EventFormat]),
+			        REMOVEFILTERS(Championship_Events[Timeline Format]),
+			        REMOVEFILTERS(Championship_Events[TitleTrack])
+			    )
+			VAR MaxTitles = MAXX(PlayerTotals, [__Titles])
+			RETURN IF(ISBLANK(MaxTitles) || MaxTitles = 0, "No titles in selected scope",
+			    CONCATENATEX(FILTER(PlayerTotals, [__Titles] = MaxTitles),
+			        Championship_Events[Winner] & " (" & FORMAT([__Titles], "0") & ")",
+			        " / ", Championship_Events[Winner], ASC))
+		lineageTag: 7faf9cca-f3d5-405f-bc3f-628b1cb4cc09
+
+	/// Single player with the most recorded Classical, Rapid, and Blitz world titles, with title counts by format.
+	measure 'All-Format Title Leader' =
+			VAR PlayerTotals =
+			    ADDCOLUMNS(
+			        FILTER(VALUES(Championship_Events[Winner]), NOT ISBLANK(Championship_Events[Winner])),
+			        "__Classical", CALCULATE(COUNTROWS(Championship_Events), Championship_Events[EventFormat] = "Title event"),
+			        "__Rapid", CALCULATE(COUNTROWS(Championship_Events), Championship_Events[EventFormat] = "Rapid"),
+			        "__Blitz", CALCULATE(COUNTROWS(Championship_Events), Championship_Events[EventFormat] = "Blitz")
+			    )
+			VAR RankedPlayers =
+			    ADDCOLUMNS(PlayerTotals, "__Total", [__Classical] + [__Rapid] + [__Blitz])
+			VAR TopPlayer =
+			    TOPN(1, RankedPlayers, [__Total], DESC, [__Classical], DESC, Championship_Events[Winner], ASC)
+			RETURN
+			    CONCATENATEX(
+			        TopPlayer,
+			        Championship_Events[Winner] & " | " & FORMAT([__Total], "0") & " total | C " & FORMAT([__Classical], "0") & " · R " & FORMAT([__Rapid], "0") & " · B " & FORMAT([__Blitz], "0"),
+			        ""
+			    )
+		lineageTag: dfe79155-d6bf-456c-a7c6-446c9e20f846
+
+	/// Numeric lane for Open winner timeline points: Classical 3, Rapid 2, Blitz 1.
+	measure 'Open Timeline Lane' =
+			VAR HasOpenEvent =
+			    CALCULATE(
+			        COUNTROWS(Championship_Events),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Open")
+			    ) > 0
+			VAR FormatName = SELECTEDVALUE(Championship_Events[Timeline Format])
+			RETURN
+			    IF(HasOpenEvent, SWITCH(FormatName, "Classical", 3, "Rapid", 2, "Blitz", 1), BLANK())
+		lineageTag: a084651a-4229-4d74-8bda-74a1ababc3f1
+
+	/// Numeric lane for Women winner timeline points: Classical 3, Rapid 2, Blitz 1.
+	measure 'Women Timeline Lane' =
+			VAR HasWomenEvent =
+			    CALCULATE(
+			        COUNTROWS(Championship_Events),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Women")
+			    ) > 0
+			VAR FormatName = SELECTEDVALUE(Championship_Events[Timeline Format])
+			RETURN
+			    IF(HasWomenEvent, SWITCH(FormatName, "Classical", 3, "Rapid", 2, "Blitz", 1), BLANK())
+		lineageTag: c29a6f36-533d-47f3-b654-e6966c6c4754
+
+	/// All-format leader(s) by distinct Classical, Rapid, and Blitz title competitions. The per-format calculations ignore format, champion and title-track filters while retaining year and division scope.
+	measure 'Most Overall Titles Won By' =
+			VAR PlayerTotals =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            FILTER(
+			                VALUES(Championship_Events[Winner]),
+			                NOT ISBLANK(Championship_Events[Winner]) &&
+			                LEN(TRIM(COALESCE(Championship_Events[Winner], ""))) > 0
+			            ),
+			            "__Classical", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), Championship_Events[Timeline Format] = "Classical"),
+			            "__Rapid", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), Championship_Events[EventFormat] = "Rapid"),
+			            "__Blitz", CALCULATE(DISTINCTCOUNT(Championship_Events[CompetitionKey]), Championship_Events[EventFormat] = "Blitz")
+			        ),
+			        REMOVEFILTERS(Championship_Events[Winner]),
+			        REMOVEFILTERS(Players[PlayerName]),
+			        REMOVEFILTERS(TopChampions[PlayerName]),
+			        REMOVEFILTERS(Championship_Events[EventFormat]),
+			        REMOVEFILTERS(Championship_Events[Timeline Format]),
+			        REMOVEFILTERS(Championship_Events[TitleTrack])
+			    )
+			VAR RankedPlayers = ADDCOLUMNS(PlayerTotals, "__Total", [__Classical] + [__Rapid] + [__Blitz])
+			VAR MaxTitles = MAXX(RankedPlayers, [__Total])
+			RETURN IF(ISBLANK(MaxTitles) || MaxTitles = 0, "No titles in selected scope",
+			    CONCATENATEX(
+			        FILTER(RankedPlayers, [__Total] = MaxTitles),
+			        Championship_Events[Winner] & " · " & FORMAT([__Total], "0") & " titles (C" & FORMAT([__Classical], "0") & "/R" & FORMAT([__Rapid], "0") & "/B" & FORMAT([__Blitz], "0") & ")",
+			        " / ",
+			        Championship_Events[Winner], ASC
+			    )
+			)
+		lineageTag: f54c478a-9e9b-412c-b84d-609b6f4e9252
+
+	/// Open division winner name(s), including shared titles; returns No winner recorded when the source has no champion.
+	measure 'Open Timeline Tooltip Winner' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[Winner]),
+			            NOT ISBLANK(Championship_Events[Winner]) &&
+			            LEN(TRIM(Championship_Events[Winner])) > 0
+			        ),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Open")
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[Winner], " / ", Championship_Events[Winner], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "No winner recorded", Result)
+		lineageTag: 1ed7b76c-3fc2-4961-9a8e-81054f174970
+
+	/// Sourced Open division runner-up name(s); blank values are excluded.
+	measure 'Open Timeline Tooltip Runner-up' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[RunnerUp]),
+			            NOT ISBLANK(Championship_Events[RunnerUp]) &&
+			            LEN(TRIM(Championship_Events[RunnerUp])) > 0
+			        ),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Open")
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[RunnerUp], " / ", Championship_Events[RunnerUp], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "Not recorded", Result)
+		lineageTag: 882ea0be-073f-4c05-b869-999bbbf2fb5a
+
+	/// Winner names with approximate ages for the Open division timeline point.
+	measure 'Open Timeline Tooltip Player Ages' =
+			VAR PlayerRows =
+			    CALCULATETABLE(
+			        SUMMARIZE(Championship_Events, Championship_Events[Winner], Championship_Events[ApproximateWinnerAge]),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Open")
+			    )
+			RETURN
+			    CONCATENATEX(
+			        FILTER(PlayerRows, NOT ISBLANK(Championship_Events[Winner])),
+			        Championship_Events[Winner] & IF(
+			            ISBLANK(Championship_Events[ApproximateWinnerAge]),
+			            " (age n/a)",
+			            " (age " & FORMAT(Championship_Events[ApproximateWinnerAge], "0") & ")"
+			        ),
+			        " / ",
+			        Championship_Events[Winner], ASC
+			    )
+		lineageTag: 6354b079-c283-4bbc-8b09-c5e0666a9228
+
+	/// Sourced Open division host-country value(s); blank values are excluded.
+	measure 'Open Timeline Tooltip Host Country' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[Country]),
+			            NOT ISBLANK(Championship_Events[Country]) &&
+			            LEN(TRIM(Championship_Events[Country])) > 0
+			        ),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Open")
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[Country], " / ", Championship_Events[Country], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "Not recorded", Result)
+		lineageTag: 9a4c92f0-05f6-4019-9f2c-b50fbbc5a71b
+
+	/// Women division winner name(s), including shared titles; returns No winner recorded when the source has no champion.
+	measure 'Women Timeline Tooltip Winner' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[Winner]),
+			            NOT ISBLANK(Championship_Events[Winner]) &&
+			            LEN(TRIM(Championship_Events[Winner])) > 0
+			        ),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Women")
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[Winner], " / ", Championship_Events[Winner], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "No winner recorded", Result)
+		lineageTag: c153345e-9c11-4532-ad7f-a43d7d15b8e0
+
+	/// Sourced Women division runner-up name(s); blank values are excluded.
+	measure 'Women Timeline Tooltip Runner-up' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[RunnerUp]),
+			            NOT ISBLANK(Championship_Events[RunnerUp]) &&
+			            LEN(TRIM(Championship_Events[RunnerUp])) > 0
+			        ),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Women")
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[RunnerUp], " / ", Championship_Events[RunnerUp], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "Not recorded", Result)
+		lineageTag: 546a9c85-c615-4e46-b9e4-e1ca35ca0302
+
+	/// Winner names with approximate ages for the Women division timeline point.
+	measure 'Women Timeline Tooltip Player Ages' =
+			VAR PlayerRows =
+			    CALCULATETABLE(
+			        SUMMARIZE(Championship_Events, Championship_Events[Winner], Championship_Events[ApproximateWinnerAge]),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Women")
+			    )
+			RETURN
+			    CONCATENATEX(
+			        FILTER(PlayerRows, NOT ISBLANK(Championship_Events[Winner])),
+			        Championship_Events[Winner] & IF(
+			            ISBLANK(Championship_Events[ApproximateWinnerAge]),
+			            " (age n/a)",
+			            " (age " & FORMAT(Championship_Events[ApproximateWinnerAge], "0") & ")"
+			        ),
+			        " / ",
+			        Championship_Events[Winner], ASC
+			    )
+		lineageTag: de87ab91-a5b2-4f50-82aa-aa680c2e01d8
+
+	/// Sourced Women division host-country value(s); blank values are excluded.
+	measure 'Women Timeline Tooltip Host Country' =
+			VAR Labels =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(Championship_Events[Country]),
+			            NOT ISBLANK(Championship_Events[Country]) &&
+			            LEN(TRIM(Championship_Events[Country])) > 0
+			        ),
+			        KEEPFILTERS(Championship_Events[EventCategory] = "Women")
+			    )
+			VAR Result = CONCATENATEX(Labels, Championship_Events[Country], " / ", Championship_Events[Country], ASC)
+			RETURN IF(LEN(TRIM(COALESCE(Result, ""))) = 0, "Not recorded", Result)
+		lineageTag: 830c3d7e-7ab3-4ae6-a2f0-10c5971f583e
+
+	/// Timeline lane used only for Open Classical events. Blank outside that format and division.
+	measure 'Open Classical Timeline Lane' =
+			VAR CurrentFormat = SELECTEDVALUE(Championship_Events[Timeline Format])
+			VAR EventCount = CALCULATE([Total Championship Events], KEEPFILTERS(Championship_Events[EventCategory] = "Open"), KEEPFILTERS(Championship_Events[Timeline Format] = "Classical"))
+			RETURN IF(CurrentFormat = "Classical" && EventCount > 0, 3, BLANK())
+		formatString: 0
+		lineageTag: 2a1c25e6-753b-42f7-867a-5a7e05ba0aa3
+
+	/// Timeline lane used only for Open Rapid events. Blank outside that format and division.
+	measure 'Open Rapid Timeline Lane' =
+			VAR CurrentFormat = SELECTEDVALUE(Championship_Events[Timeline Format])
+			VAR EventCount = CALCULATE([Total Championship Events], KEEPFILTERS(Championship_Events[EventCategory] = "Open"), KEEPFILTERS(Championship_Events[Timeline Format] = "Rapid"))
+			RETURN IF(CurrentFormat = "Rapid" && EventCount > 0, 2, BLANK())
+		formatString: 0
+		lineageTag: 055ad049-a6cb-4d17-80c6-ef7adc968f3d
+
+	/// Timeline lane used only for Open Blitz events. Blank outside that format and division.
+	measure 'Open Blitz Timeline Lane' =
+			VAR CurrentFormat = SELECTEDVALUE(Championship_Events[Timeline Format])
+			VAR EventCount = CALCULATE([Total Championship Events], KEEPFILTERS(Championship_Events[EventCategory] = "Open"), KEEPFILTERS(Championship_Events[Timeline Format] = "Blitz"))
+			RETURN IF(CurrentFormat = "Blitz" && EventCount > 0, 1, BLANK())
+		formatString: 0
+		lineageTag: aab18665-9c3e-4782-92e3-208a58909061
+
+	/// Timeline lane used only for Women Classical events. Blank outside that format and division.
+	measure 'Women Classical Timeline Lane' =
+			VAR CurrentFormat = SELECTEDVALUE(Championship_Events[Timeline Format])
+			VAR EventCount = CALCULATE([Total Championship Events], KEEPFILTERS(Championship_Events[EventCategory] = "Women"), KEEPFILTERS(Championship_Events[Timeline Format] = "Classical"))
+			RETURN IF(CurrentFormat = "Classical" && EventCount > 0, 3, BLANK())
+		formatString: 0
+		lineageTag: 65775986-c8f2-4a3e-8527-44e00ebca5da
+
+	/// Timeline lane used only for Women Rapid events. Blank outside that format and division.
+	measure 'Women Rapid Timeline Lane' =
+			VAR CurrentFormat = SELECTEDVALUE(Championship_Events[Timeline Format])
+			VAR EventCount = CALCULATE([Total Championship Events], KEEPFILTERS(Championship_Events[EventCategory] = "Women"), KEEPFILTERS(Championship_Events[Timeline Format] = "Rapid"))
+			RETURN IF(CurrentFormat = "Rapid" && EventCount > 0, 2, BLANK())
+		formatString: 0
+		lineageTag: 287a64e0-d3f5-447a-ae25-5614dd28f49b
+
+	/// Timeline lane used only for Women Blitz events. Blank outside that format and division.
+	measure 'Women Blitz Timeline Lane' =
+			VAR CurrentFormat = SELECTEDVALUE(Championship_Events[Timeline Format])
+			VAR EventCount = CALCULATE([Total Championship Events], KEEPFILTERS(Championship_Events[EventCategory] = "Women"), KEEPFILTERS(Championship_Events[Timeline Format] = "Blitz"))
+			RETURN IF(CurrentFormat = "Blitz" && EventCount > 0, 1, BLANK())
+		formatString: 0
+		lineageTag: 21c4c5b2-174a-4e11-9dfe-c40201096bf0
+
+	/// Sourced score fields for Open events. Blank score components are omitted and never inferred.
+	measure 'Open Timeline Tooltip Score' =
+			VAR FinalScoreText = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[FinalScore]), NOT ISBLANK(Championship_Events[FinalScore]) && LEN(TRIM(Championship_Events[FinalScore])) > 0), Championship_Events[FinalScore], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Open"))
+			VAR ClassicalScoreText = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[ClassicalScore]), NOT ISBLANK(Championship_Events[ClassicalScore]) && LEN(TRIM(Championship_Events[ClassicalScore])) > 0), Championship_Events[ClassicalScore], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Open"))
+			VAR TiebreakScoreText = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[TiebreakScore]), NOT ISBLANK(Championship_Events[TiebreakScore]) && LEN(TRIM(Championship_Events[TiebreakScore])) > 0), Championship_Events[TiebreakScore], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Open"))
+			VAR Parts = UNION(ROW("Part", IF(LEN(TRIM(COALESCE(FinalScoreText, ""))) > 0, "Final: " & FinalScoreText, BLANK())), ROW("Part", IF(LEN(TRIM(COALESCE(ClassicalScoreText, ""))) > 0, "Classical: " & ClassicalScoreText, BLANK())), ROW("Part", IF(LEN(TRIM(COALESCE(TiebreakScoreText, ""))) > 0, "Tiebreak: " & TiebreakScoreText, BLANK())))
+			RETURN CONCATENATEX(FILTER(Parts, LEN(TRIM(COALESCE([Part], ""))) > 0), [Part], " | ")
+		lineageTag: c6849db1-32d0-4be1-a08c-eb16207d18f7
+
+	/// Sourced title track label(s) for Open events, preserving split-title tracks.
+	measure 'Open Timeline Tooltip Track' =
+			VAR Tracks = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[TitleTrack]), NOT ISBLANK(Championship_Events[TitleTrack]) && LEN(TRIM(Championship_Events[TitleTrack])) > 0), Championship_Events[TitleTrack], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Open"))
+			RETURN IF(LEN(TRIM(COALESCE(Tracks, ""))) = 0, BLANK(), Tracks)
+		lineageTag: 1f08ff80-8338-47be-baa6-6c1f614a63e3
+
+	/// Sourced score fields for Women events. Blank score components are omitted and never inferred.
+	measure 'Women Timeline Tooltip Score' =
+			VAR FinalScoreText = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[FinalScore]), NOT ISBLANK(Championship_Events[FinalScore]) && LEN(TRIM(Championship_Events[FinalScore])) > 0), Championship_Events[FinalScore], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Women"))
+			VAR ClassicalScoreText = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[ClassicalScore]), NOT ISBLANK(Championship_Events[ClassicalScore]) && LEN(TRIM(Championship_Events[ClassicalScore])) > 0), Championship_Events[ClassicalScore], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Women"))
+			VAR TiebreakScoreText = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[TiebreakScore]), NOT ISBLANK(Championship_Events[TiebreakScore]) && LEN(TRIM(Championship_Events[TiebreakScore])) > 0), Championship_Events[TiebreakScore], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Women"))
+			VAR Parts = UNION(ROW("Part", IF(LEN(TRIM(COALESCE(FinalScoreText, ""))) > 0, "Final: " & FinalScoreText, BLANK())), ROW("Part", IF(LEN(TRIM(COALESCE(ClassicalScoreText, ""))) > 0, "Classical: " & ClassicalScoreText, BLANK())), ROW("Part", IF(LEN(TRIM(COALESCE(TiebreakScoreText, ""))) > 0, "Tiebreak: " & TiebreakScoreText, BLANK())))
+			RETURN CONCATENATEX(FILTER(Parts, LEN(TRIM(COALESCE([Part], ""))) > 0), [Part], " | ")
+		lineageTag: 2f2a18db-0378-4a1c-8192-624e70aea3bc
+
+	/// Sourced title track label(s) for Women events, preserving split-title tracks.
+	measure 'Women Timeline Tooltip Track' =
+			VAR Tracks = CALCULATE(CONCATENATEX(FILTER(VALUES(Championship_Events[TitleTrack]), NOT ISBLANK(Championship_Events[TitleTrack]) && LEN(TRIM(Championship_Events[TitleTrack])) > 0), Championship_Events[TitleTrack], " / "), KEEPFILTERS(Championship_Events[EventCategory] = "Women"))
+			RETURN IF(LEN(TRIM(COALESCE(Tracks, ""))) = 0, BLANK(), Tracks)
+		lineageTag: 6ee0fe89-4909-43f9-8b14-4b1ac8a80d6f
+
+	column EventID
+		dataType: string
+		lineageTag: 735076c3-6696-48f4-8e1b-3f6a162912c0
+		summarizeBy: none
+		sourceColumn: EventID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: int64
+		formatString: 0
+		lineageTag: bc84edf8-07be-421a-a59e-1d47ee2ecc7c
+		summarizeBy: sum
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column EventCategory
+		dataType: string
+		lineageTag: 7dfeb1ef-fc75-43ad-bbf5-bc683984737b
+		summarizeBy: none
+		sourceColumn: EventCategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: 546443b1-d400-4da4-8609-53d575a3b4f7
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column TitleTrack
+		dataType: string
+		lineageTag: c1d1f04b-0fc4-4155-b442-82d4ea60e710
+		summarizeBy: none
+		sourceColumn: TitleTrack
+
+		annotation SummarizationSetBy = Automatic
+
+	column EventFormat
+		dataType: string
+		lineageTag: 21e69a1e-1a22-48ff-a480-4834e1aa8633
+		summarizeBy: none
+		sourceColumn: EventFormat
+
+		annotation SummarizationSetBy = Automatic
+
+	column Location
+		dataType: string
+		lineageTag: febe6981-deba-4bcb-9dab-1ccf642633b3
+		summarizeBy: none
+		sourceColumn: Location
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: c4c13de0-0cd4-4af7-aff4-c6878d56ad06
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Winner
+		dataType: string
+		lineageTag: c54587af-5b6e-4236-aa77-4634e5dd8f0d
+		summarizeBy: none
+		sourceColumn: Winner
+
+		annotation SummarizationSetBy = Automatic
+
+	column RunnerUp
+		dataType: string
+		lineageTag: a48320c6-3c2e-4857-8661-b0320e4a4be7
+		summarizeBy: none
+		sourceColumn: RunnerUp
+
+		annotation SummarizationSetBy = Automatic
+
+	column FinalScore
+		dataType: string
+		lineageTag: f110b265-a6b7-4aba-a8f6-381c2740d568
+		summarizeBy: none
+		sourceColumn: FinalScore
+
+		annotation SummarizationSetBy = Automatic
+
+	column ClassicalScore
+		dataType: string
+		lineageTag: d5e97d35-a614-44e5-b261-d4bbf6540e31
+		summarizeBy: none
+		sourceColumn: ClassicalScore
+
+		annotation SummarizationSetBy = Automatic
+
+	column TiebreakScore
+		dataType: string
+		lineageTag: 39b8cb3c-90f5-4e96-a11b-ddbceabd21e0
+		summarizeBy: none
+		sourceColumn: TiebreakScore
+
+		annotation SummarizationSetBy = Automatic
+
+	column Games
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e85922e-3c28-4aa7-9ee4-8327eab2fd4a
+		summarizeBy: sum
+		sourceColumn: Games
+
+		annotation SummarizationSetBy = Automatic
+
+	column EventStatus
+		dataType: string
+		lineageTag: 735586f1-bfa9-4939-acc0-e76cafb2cbf6
+		summarizeBy: none
+		sourceColumn: EventStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column HistoricalNote
+		dataType: string
+		lineageTag: 97c9ab24-d3d1-4992-9c03-058729c3afa7
+		summarizeBy: none
+		sourceColumn: HistoricalNote
+
+		annotation SummarizationSetBy = Automatic
+
+	column WinnerBirthYear = VAR WinnerName = Championship_Events[Winner] RETURN SWITCH(WinnerName, "Emanuel Lasker", 1868, "Vera Menchik", 1906, "Garry Kasparov", 1963, "Anatoly Karpov", 1951, "Mikhail Botvinnik", 1911, "Maia Chiburdanidze", 1961, "Magnus Carlsen", 1990, "Nona Gaprindashvili", 1941, "Viswanathan Anand", 1969, "Ju Wenjun", 1991, BLANK())
+		dataType: int64
+		lineageTag: b27a24c9-a71e-40e4-9fdd-eca51709612f
+		summarizeBy: none
+
+	column ApproximateWinnerAge = VAR BirthYear = Championship_Events[WinnerBirthYear] RETURN IF(ISBLANK(BirthYear), BLANK(), Championship_Events[Date] - BirthYear)
+		dataType: int64
+		lineageTag: db86d29d-ab0b-454c-88a8-bde6db135abb
+		summarizeBy: none
+
+	/// Maps sourced title match, knockout, and tournament records to Classical and preserves Rapid and Blitz categories. Sorted Classical, Rapid, Blitz.
+	column 'Timeline Format' = IF(Championship_Events[EventFormat] = "Rapid", "Rapid", IF(Championship_Events[EventFormat] = "Blitz", "Blitz", "Classical"))
+		dataType: string
+		lineageTag: dfb5b5ff-df47-4737-8ac4-d3e7135b9c84
+		sortByColumn: 'Timeline Format Sort'
+
+	/// Competition-level key. Preserves distinct split-title tracks and groups the two 2024 Open Blitz co-winner credits as one competition.
+	column CompetitionKey = VAR Track = Championship_Events[TitleTrack] VAR SharedBlitz = Championship_Events[EventFormat] = "Blitz" && Championship_Events[EventCategory] = "Open" && CONTAINSSTRING(Track, "shared title") RETURN IF(SharedBlitz, FORMAT(Championship_Events[Date], "0") & "|" & Championship_Events[EventCategory] & "|Blitz|World Blitz shared title", Championship_Events[EventID] & "|" & Track)
+		dataType: string
+		lineageTag: 07bc6d3e-443c-440e-a009-ff8dae044e68
+		summarizeBy: none
+
+	/// Sort key derived from the source EventFormat field: Classical=1, Rapid=2, Blitz=3.
+	column 'Timeline Format Sort' = SWITCH(Championship_Events[EventFormat], "Rapid", 2, "Blitz", 3, 1)
+		dataType: int64
+		isHidden
+		lineageTag: 65709c21-bb21-4474-bbbe-d93fa0c6789d
+		summarizeBy: none
+
+	partition Championship_Events = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Nikhil RK\Desktop\Power BI + ChatGPT\World Chess Dashboard MCP\World Chess Dataset\Championship_Events.csv"),[Delimiter=",", Columns=16, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"EventID", type text}, {"Date", Int64.Type}, {"EventCategory", type text}, {"Gender", type text}, {"TitleTrack", type text}, {"EventFormat", type text}, {"Location", type text}, {"Country", type text}, {"Winner", type text}, {"RunnerUp", type text}, {"FinalScore", type text}, {"ClassicalScore", type text}, {"TiebreakScore", type text}, {"Games", Int64.Type}, {"EventStatus", type text}, {"HistoricalNote", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

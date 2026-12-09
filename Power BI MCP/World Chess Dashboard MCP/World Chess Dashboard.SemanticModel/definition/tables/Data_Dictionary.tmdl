@@ -1,0 +1,30 @@
+table Data_Dictionary
+	lineageTag: 6d671fd4-5cb7-43cf-a25f-984081fa3572
+
+	column Column1
+		dataType: string
+		lineageTag: 7565758d-66e2-4029-9f6d-94cf5e09474e
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column2
+		dataType: string
+		lineageTag: 650cc36e-e94b-4cc5-bd02-9ce3585c0ffb
+		summarizeBy: none
+		sourceColumn: Column2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Data_Dictionary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Nikhil RK\Desktop\Power BI + ChatGPT\World Chess Dashboard MCP\World Chess Dataset\Data_Dictionary.csv"),[Delimiter=",", Columns=2, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

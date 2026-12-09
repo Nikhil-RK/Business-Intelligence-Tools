@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c4e9b77324894826b76d",
+  "position": {
+    "x": 1900,
+    "y": 18,
+    "z": 9000,
+    "height": 1,
+    "width": 1,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Championship_Events"
+                    }
+                  },
+                  "Property": "Chess Dashboard Headline"
+                }
+              },
+              "queryRef": "Championship_Events.Chess Dashboard Headline",
+              "nativeQueryRef": "Chess Dashboard Headline",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'WORLD CHESS CHAMPIONSHIPS'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

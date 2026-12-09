@@ -1,0 +1,19 @@
+relationship Players_PlayerName_to_ChampionshipEvents_Winner
+	fromColumn: Championship_Events.Winner
+	toColumn: Players.PlayerName
+
+relationship Players_PlayerName_to_ChampionshipEvents_RunnerUp
+	isActive: false
+	fromColumn: Championship_Events.RunnerUp
+	toColumn: Players.PlayerName
+
+relationship cf4944d4-091d-402f-b267-71e21d9e946b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Players.BirthDate
+	toColumn: LocalDateTable_28652b2c-850f-4fff-8178-8a26d8173654.Date
+
+relationship TopChampions_PlayerName_to_ChampionshipEvents_Winner
+	crossFilteringBehavior: bothDirections
+	fromColumn: Championship_Events.Winner
+	toColumn: TopChampions.PlayerName
+

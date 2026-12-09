@@ -1,0 +1,23 @@
+﻿Column,Definition
+EventID,"Source event identifier; repeats for split title tracks in 1993, 2000, and 2004. Use CompetitionKey for the competition grain."
+CompetitionKey,"Model-calculated competition grain: EventID plus TitleTrack, except co-winner credits for a shared title use one common key."
+Date,Championship year; exact event dates are not available for most historical rows.
+EventCategory,Official Open or Women division. Open is not described as male-exclusive.
+Gender,Division-level label (Male/Female) derived from the Open/Women category; not a statement about individual eligibility.
+TitleTrack,Official championship track; distinguishes split-era titles and the 1937 Women’s title match.
+EventFormat,"Classical records use Title event, Match, Knockout, or Tournament; speed-title rows use Rapid or Blitz."
+Winner,One credited champion per row. Shared 2024 Blitz winners are kept in separate rows for player counts.
+RunnerUp,Final opponent or tournament runner-up only where documented; otherwise NULL.
+FinalScore,Event-level match score only where verified; tournament standing points are not treated as match scores.
+ClassicalScore,Classical portion of a match score only where independently verified.
+TiebreakScore,Tiebreak score only where independently verified.
+Games,Number of games only where sourced.
+Country,Recorded host country or semicolon-delimited set of countries; blank when not sourced.
+EventStatus,Completion/result status; abandoned no-result events retain blank winners.
+WinnerBirthYear,Model-calculated birth year for a limited set of profiled champions; not a complete player DOB field.
+ApproximateWinnerAge,Event year minus birth year; approximate because month/day are not present; blank outside documented profiled champions.
+Timeline Format,Model-calculated display grouping: Rapid and Blitz remain separate; other official title formats map to Classical.
+Players.PlayerName,Name-based player dimension key; check referential matches before use.
+BirthDate,Exact verified date only; currently blank where unavailable.
+PlayerImageURL,Direct image URL only when validated; currently blank in the supplied player dimension.
+BioSourceURL,Player profile source URL for the profiled champion table; not a direct portrait image.
