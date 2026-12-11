@@ -1,0 +1,656 @@
+﻿Patient_ID,Primary_Device_Used
+PAT-0001,Digital Stethoscope
+PAT-0004,Glucometer
+PAT-0005,Digital Stethoscope
+PAT-0006,Glucometer
+PAT-0007,Digital Stethoscope
+PAT-0008,Digital Stethoscope
+PAT-0009,Glucometer
+PAT-0010,Glucometer
+PAT-0011,Derma Scope
+PAT-0012,Derma Scope
+PAT-0013,Derma Scope
+PAT-0014,A3 Digital X-Ray Scanner
+PAT-0015,Digital Stethoscope
+PAT-0016,ECG
+PAT-0018,Digital Stethoscope
+PAT-0022,Sphygmomanometer
+PAT-0023,Snellen Chart
+PAT-0024,Ophthalmic Refraction Unit
+PAT-0025,Glucometer
+PAT-0026,Glucometer
+PAT-0028,Sphygmomanometer
+PAT-0029,Derma Scope
+PAT-0030,Digital Stethoscope
+PAT-0032,Fundus Camera (Ophthalmic)
+PAT-0033,Glucometer
+PAT-0035,Digital Stethoscope
+PAT-0038,Examining Camera - ENT
+PAT-0039,Ophthalmic Refraction Unit
+PAT-0040,Examining Table
+PAT-0041,Ophthalmic Refraction Unit
+PAT-0042,A3 Digital X-Ray Scanner
+PAT-0044,Derma Scope
+PAT-0045,Sphygmomanometer
+PAT-0046,Sphygmomanometer
+PAT-0047,Fundus Camera (Ophthalmic)
+PAT-0048,Sphygmomanometer
+PAT-0050,Examining Table
+PAT-0051,Glucometer
+PAT-0052,Examining Camera - ENT
+PAT-0053,Digital Stethoscope
+PAT-0054,Sphygmomanometer
+PAT-0055,Digital Stethoscope
+PAT-0056,Derma Scope
+PAT-0057,Glucometer
+PAT-0058,Derma Scope
+PAT-0059,Sphygmomanometer
+PAT-0060,Sphygmomanometer
+PAT-0061,Sphygmomanometer
+PAT-0064,ECG
+PAT-0065,Glucometer
+PAT-0066,Derma Scope
+PAT-0067,Derma Scope
+PAT-0069,Digital Stethoscope
+PAT-0070,Glucometer
+PAT-0071,Digital Stethoscope
+PAT-0072,Derma Scope
+PAT-0073,Derma Scope
+PAT-0074,ECG
+PAT-0075,Digital Stethoscope
+PAT-0076,Derma Scope
+PAT-0077,Digital Stethoscope
+PAT-0078,A3 Digital X-Ray Scanner
+PAT-0079,Digital Stethoscope
+PAT-0081,Digital Stethoscope
+PAT-0082,Sphygmomanometer
+PAT-0084,Examining Camera - ENT
+PAT-0085,Glucometer
+PAT-0086,Sphygmomanometer
+PAT-0087,Sphygmomanometer
+PAT-0089,Fundus Camera (Ophthalmic)
+PAT-0091,Fundus Camera (Ophthalmic)
+PAT-0092,Derma Scope
+PAT-0095,Digital Stethoscope
+PAT-0096,Derma Scope
+PAT-0097,Digital Stethoscope
+PAT-0098,Glucometer
+PAT-0099,Derma Scope
+PAT-0100,Sphygmomanometer
+PAT-0101,Glucometer
+PAT-0102,Glucometer
+PAT-0103,Snellen Chart
+PAT-0104,Sphygmomanometer
+PAT-0105,Sphygmomanometer
+PAT-0107,Sphygmomanometer
+PAT-0108,Derma Scope
+PAT-0109,Derma Scope
+PAT-0110,Examining Table
+PAT-0111,Sphygmomanometer
+PAT-0112,ECG
+PAT-0114,Sphygmomanometer
+PAT-0115,Digital Stethoscope
+PAT-0116,Examining Table
+PAT-0117,Sphygmomanometer
+PAT-0119,Sphygmomanometer
+PAT-0121,Digital Stethoscope
+PAT-0122,Sphygmomanometer
+PAT-0123,Glucometer
+PAT-0124,Examining Camera - ENT
+PAT-0125,Digital Stethoscope
+PAT-0126,ECG
+PAT-0127,Digital Stethoscope
+PAT-0128,Glucometer
+PAT-0129,Digital Stethoscope
+PAT-0130,A3 Digital X-Ray Scanner
+PAT-0131,Digital Stethoscope
+PAT-0133,Sphygmomanometer
+PAT-0134,Derma Scope
+PAT-0135,Sphygmomanometer
+PAT-0136,Derma Scope
+PAT-0137,Digital Stethoscope
+PAT-0139,Derma Scope
+PAT-0140,Glucometer
+PAT-0141,Digital Stethoscope
+PAT-0142,Derma Scope
+PAT-0144,Digital Stethoscope
+PAT-0145,Derma Scope
+PAT-0146,Snellen Chart
+PAT-0147,Digital Stethoscope
+PAT-0148,Derma Scope
+PAT-0149,Examining Table
+PAT-0150,Digital Stethoscope
+PAT-0151,Derma Scope
+PAT-0152,Examining Camera - ENT
+PAT-0153,Derma Scope
+PAT-0154,Glucometer
+PAT-0155,Examining Table
+PAT-0156,Digital Stethoscope
+PAT-0157,Derma Scope
+PAT-0158,Examining Camera - ENT
+PAT-0159,Sphygmomanometer
+PAT-0160,Sphygmomanometer
+PAT-0161,Digital Stethoscope
+PAT-0162,Sphygmomanometer
+PAT-0163,Digital Stethoscope
+PAT-0164,Derma Scope
+PAT-0165,Derma Scope
+PAT-0166,Sphygmomanometer
+PAT-0168,Glucometer
+PAT-0169,Sphygmomanometer
+PAT-0170,Digital Stethoscope
+PAT-0171,Derma Scope
+PAT-0172,A3 Digital X-Ray Scanner
+PAT-0173,Derma Scope
+PAT-0174,Derma Scope
+PAT-0175,Snellen Chart
+PAT-0177,Digital Stethoscope
+PAT-0179,Sphygmomanometer
+PAT-0180,Examining Camera - ENT
+PAT-0181,Digital Stethoscope
+PAT-0183,Sphygmomanometer
+PAT-0184,Digital Stethoscope
+PAT-0185,Derma Scope
+PAT-0186,Derma Scope
+PAT-0187,Digital Stethoscope
+PAT-0188,Sphygmomanometer
+PAT-0189,Examining Table
+PAT-0190,Sphygmomanometer
+PAT-0191,Derma Scope
+PAT-0192,Digital Stethoscope
+PAT-0193,Sphygmomanometer
+PAT-0194,Sphygmomanometer
+PAT-0195,Digital Stethoscope
+PAT-0196,Sphygmomanometer
+PAT-0197,Sphygmomanometer
+PAT-0200,ECG
+PAT-0201,Derma Scope
+PAT-0202,Digital Stethoscope
+PAT-0203,Digital Stethoscope
+PAT-0204,Digital Stethoscope
+PAT-0205,Examining Table
+PAT-0206,Derma Scope
+PAT-0207,Digital Stethoscope
+PAT-0208,Examining Camera - ENT
+PAT-0209,Digital Stethoscope
+PAT-0210,Examining Camera - ENT
+PAT-0211,Glucometer
+PAT-0212,A3 Digital X-Ray Scanner
+PAT-0214,Sphygmomanometer
+PAT-0215,Fundus Camera (Ophthalmic)
+PAT-0216,Digital Stethoscope
+PAT-0217,Digital Stethoscope
+PAT-0218,Derma Scope
+PAT-0219,Examining Camera - ENT
+PAT-0220,Ophthalmic Refraction Unit
+PAT-0221,Digital Stethoscope
+PAT-0223,A3 Digital X-Ray Scanner
+PAT-0224,Examining Camera - ENT
+PAT-0225,Examining Camera - ENT
+PAT-0226,Digital Stethoscope
+PAT-0227,Digital Stethoscope
+PAT-0228,Digital Stethoscope
+PAT-0229,Sphygmomanometer
+PAT-0230,Digital Stethoscope
+PAT-0231,Glucometer
+PAT-0232,Derma Scope
+PAT-0233,Snellen Chart
+PAT-0235,Fundus Camera (Ophthalmic)
+PAT-0236,Sphygmomanometer
+PAT-0238,Sphygmomanometer
+PAT-0240,Sphygmomanometer
+PAT-0241,Sphygmomanometer
+PAT-0242,Glucometer
+PAT-0243,Sphygmomanometer
+PAT-0244,Fundus Camera (Ophthalmic)
+PAT-0245,ECG
+PAT-0246,Derma Scope
+PAT-0247,Examining Table
+PAT-0248,Digital Stethoscope
+PAT-0249,Digital Stethoscope
+PAT-0250,Digital Stethoscope
+PAT-0252,Glucometer
+PAT-0253,Sphygmomanometer
+PAT-0254,ECG
+PAT-0255,Examining Camera - ENT
+PAT-0256,Derma Scope
+PAT-0257,Digital Stethoscope
+PAT-0260,Fundus Camera (Ophthalmic)
+PAT-0261,Glucometer
+PAT-0262,Glucometer
+PAT-0263,Sphygmomanometer
+PAT-0264,Sphygmomanometer
+PAT-0265,Digital Stethoscope
+PAT-0266,Snellen Chart
+PAT-0267,Sphygmomanometer
+PAT-0268,Sphygmomanometer
+PAT-0269,Digital Stethoscope
+PAT-0270,Digital Stethoscope
+PAT-0271,Examining Camera - ENT
+PAT-0272,Digital Stethoscope
+PAT-0273,Glucometer
+PAT-0274,Sphygmomanometer
+PAT-0275,Examining Camera - ENT
+PAT-0276,Digital Stethoscope
+PAT-0277,Sphygmomanometer
+PAT-0279,Derma Scope
+PAT-0280,ECG
+PAT-0282,Sphygmomanometer
+PAT-0284,Digital Stethoscope
+PAT-0286,Digital Stethoscope
+PAT-0287,Digital Stethoscope
+PAT-0288,Derma Scope
+PAT-0289,Derma Scope
+PAT-0291,Derma Scope
+PAT-0292,Examining Camera - ENT
+PAT-0293,Digital Stethoscope
+PAT-0294,Derma Scope
+PAT-0295,Digital Stethoscope
+PAT-0296,A3 Digital X-Ray Scanner
+PAT-0299,Derma Scope
+PAT-0300,Examining Table
+PAT-0301,Sphygmomanometer
+PAT-0303,Sphygmomanometer
+PAT-0304,Sphygmomanometer
+PAT-0305,Sphygmomanometer
+PAT-0306,Glucometer
+PAT-0307,Digital Stethoscope
+PAT-0308,Sphygmomanometer
+PAT-0309,Digital Stethoscope
+PAT-0310,Sphygmomanometer
+PAT-0311,Digital Stethoscope
+PAT-0312,Glucometer
+PAT-0313,Digital Stethoscope
+PAT-0316,Derma Scope
+PAT-0317,Sphygmomanometer
+PAT-0319,Derma Scope
+PAT-0320,Glucometer
+PAT-0322,ECG
+PAT-0323,Sphygmomanometer
+PAT-0324,A3 Digital X-Ray Scanner
+PAT-0325,Digital Stethoscope
+PAT-0326,Examining Camera - ENT
+PAT-0327,Digital Stethoscope
+PAT-0328,Sphygmomanometer
+PAT-0331,Digital Stethoscope
+PAT-0332,Sphygmomanometer
+PAT-0333,ECG
+PAT-0334,Digital Stethoscope
+PAT-0335,Sphygmomanometer
+PAT-0336,Sphygmomanometer
+PAT-0339,Digital Stethoscope
+PAT-0341,Examining Camera - ENT
+PAT-0342,Glucometer
+PAT-0343,Digital Stethoscope
+PAT-0344,Derma Scope
+PAT-0345,Sphygmomanometer
+PAT-0346,Derma Scope
+PAT-0348,Examining Camera - ENT
+PAT-0349,Digital Stethoscope
+PAT-0350,Sphygmomanometer
+PAT-0351,Digital Stethoscope
+PAT-0352,Digital Stethoscope
+PAT-0353,Glucometer
+PAT-0354,Digital Stethoscope
+PAT-0355,Digital Stethoscope
+PAT-0356,Digital Stethoscope
+PAT-0358,Examining Camera - ENT
+PAT-0359,Digital Stethoscope
+PAT-0361,Sphygmomanometer
+PAT-0362,Digital Stethoscope
+PAT-0363,Examining Table
+PAT-0364,Sphygmomanometer
+PAT-0365,Digital Stethoscope
+PAT-0366,Glucometer
+PAT-0367,Digital Stethoscope
+PAT-0368,Derma Scope
+PAT-0370,Examining Camera - ENT
+PAT-0372,Digital Stethoscope
+PAT-0373,Sphygmomanometer
+PAT-0374,Glucometer
+PAT-0375,A3 Digital X-Ray Scanner
+PAT-0377,Glucometer
+PAT-0378,Digital Stethoscope
+PAT-0379,Digital Stethoscope
+PAT-0380,Digital Stethoscope
+PAT-0381,Sphygmomanometer
+PAT-0383,Digital Stethoscope
+PAT-0384,Derma Scope
+PAT-0385,Derma Scope
+PAT-0386,Sphygmomanometer
+PAT-0387,Sphygmomanometer
+PAT-0388,Sphygmomanometer
+PAT-0389,Examining Camera - ENT
+PAT-0390,Digital Stethoscope
+PAT-0391,Digital Stethoscope
+PAT-0392,Digital Stethoscope
+PAT-0393,Sphygmomanometer
+PAT-0395,Derma Scope
+PAT-0396,Sphygmomanometer
+PAT-0397,Sphygmomanometer
+PAT-0398,Digital Stethoscope
+PAT-0399,Derma Scope
+PAT-0400,Sphygmomanometer
+PAT-0402,Derma Scope
+PAT-0403,Derma Scope
+PAT-0405,Sphygmomanometer
+PAT-0406,Ophthalmoscope
+PAT-0408,Glucometer
+PAT-0409,Derma Scope
+PAT-0410,Digital Stethoscope
+PAT-0411,Derma Scope
+PAT-0412,Derma Scope
+PAT-0413,Examining Table
+PAT-0414,Digital Stethoscope
+PAT-0416,Derma Scope
+PAT-0418,Digital Stethoscope
+PAT-0419,Sphygmomanometer
+PAT-0420,A3 Digital X-Ray Scanner
+PAT-0421,Derma Scope
+PAT-0422,Glucometer
+PAT-0423,Examining Camera - ENT
+PAT-0424,Snellen Chart
+PAT-0425,Derma Scope
+PAT-0428,Glucometer
+PAT-0429,Glucometer
+PAT-0430,Ophthalmoscope
+PAT-0431,Derma Scope
+PAT-0432,Digital Stethoscope
+PAT-0433,Glucometer
+PAT-0435,Glucometer
+PAT-0436,Glucometer
+PAT-0437,Derma Scope
+PAT-0438,Digital Stethoscope
+PAT-0439,Derma Scope
+PAT-0440,Examining Camera - ENT
+PAT-0441,Glucometer
+PAT-0444,Digital Stethoscope
+PAT-0445,Glucometer
+PAT-0446,Digital Stethoscope
+PAT-0447,Sphygmomanometer
+PAT-0449,Sphygmomanometer
+PAT-0450,Glucometer
+PAT-0452,Sphygmomanometer
+PAT-0453,Sphygmomanometer
+PAT-0455,Digital Stethoscope
+PAT-0456,Glucometer
+PAT-0457,Digital Stethoscope
+PAT-0458,Examining Table
+PAT-0459,Derma Scope
+PAT-0460,Derma Scope
+PAT-0462,Sphygmomanometer
+PAT-0463,Derma Scope
+PAT-0464,Glucometer
+PAT-0465,Derma Scope
+PAT-0466,Glucometer
+PAT-0467,Sphygmomanometer
+PAT-0468,Examining Camera - ENT
+PAT-0469,Digital Stethoscope
+PAT-0470,Glucometer
+PAT-0472,Examining Camera - ENT
+PAT-0474,Digital Stethoscope
+PAT-0475,Sphygmomanometer
+PAT-0476,Digital Stethoscope
+PAT-0478,Derma Scope
+PAT-0479,Digital Stethoscope
+PAT-0480,Ophthalmoscope
+PAT-0481,Sphygmomanometer
+PAT-0482,Examining Camera - ENT
+PAT-0483,Sphygmomanometer
+PAT-0484,Glucometer
+PAT-0485,Digital Stethoscope
+PAT-0486,Digital Stethoscope
+PAT-0487,Derma Scope
+PAT-0488,Glucometer
+PAT-0490,Examining Camera - ENT
+PAT-0491,Glucometer
+PAT-0494,Derma Scope
+PAT-0495,Glucometer
+PAT-0497,Examining Camera - ENT
+PAT-0499,Examining Camera - ENT
+PAT-0500,Derma Scope
+PAT-0501,Derma Scope
+PAT-0502,Ophthalmoscope
+PAT-0503,Sphygmomanometer
+PAT-0506,Sphygmomanometer
+PAT-0507,Examining Table
+PAT-0508,Sphygmomanometer
+PAT-0509,Digital Stethoscope
+PAT-0510,Digital Stethoscope
+PAT-0512,Glucometer
+PAT-0513,Examining Camera - ENT
+PAT-0514,Glucometer
+PAT-0515,Derma Scope
+PAT-0516,Digital Stethoscope
+PAT-0517,Digital Stethoscope
+PAT-0518,Digital Stethoscope
+PAT-0519,Derma Scope
+PAT-0520,Digital Stethoscope
+PAT-0521,Glucometer
+PAT-0522,ECG
+PAT-0523,Digital Stethoscope
+PAT-0524,Digital Stethoscope
+PAT-0526,Derma Scope
+PAT-0527,Glucometer
+PAT-0528,Digital Stethoscope
+PAT-0529,Fundus Camera (Ophthalmic)
+PAT-0530,Glucometer
+PAT-0531,Digital Stethoscope
+PAT-0532,A3 Digital X-Ray Scanner
+PAT-0533,Sphygmomanometer
+PAT-0534,Digital Stethoscope
+PAT-0535,Ophthalmic Refraction Unit
+PAT-0536,ECG
+PAT-0537,Glucometer
+PAT-0538,Examining Camera - ENT
+PAT-0539,Sphygmomanometer
+PAT-0540,Glucometer
+PAT-0541,Examining Camera - ENT
+PAT-0542,Digital Stethoscope
+PAT-0543,Digital Stethoscope
+PAT-0544,Digital Stethoscope
+PAT-0545,Digital Stethoscope
+PAT-0546,Derma Scope
+PAT-0547,Derma Scope
+PAT-0548,Derma Scope
+PAT-0549,Examining Camera - ENT
+PAT-0550,Digital Stethoscope
+PAT-0552,Fundus Camera (Ophthalmic)
+PAT-0553,Digital Stethoscope
+PAT-0554,Sphygmomanometer
+PAT-0555,ECG
+PAT-0556,Glucometer
+PAT-0557,Glucometer
+PAT-0558,Digital Stethoscope
+PAT-0559,Derma Scope
+PAT-0561,Glucometer
+PAT-0562,ECG
+PAT-0563,Examining Table
+PAT-0566,Snellen Chart
+PAT-0568,Glucometer
+PAT-0570,Digital Stethoscope
+PAT-0571,A3 Digital X-Ray Scanner
+PAT-0572,Examining Camera - ENT
+PAT-0573,Derma Scope
+PAT-0574,A3 Digital X-Ray Scanner
+PAT-0576,Glucometer
+PAT-0578,Digital Stethoscope
+PAT-0580,Glucometer
+PAT-0581,Glucometer
+PAT-0583,Derma Scope
+PAT-0584,Glucometer
+PAT-0586,ECG
+PAT-0587,ECG
+PAT-0588,Digital Stethoscope
+PAT-0590,ECG
+PAT-0591,Digital Stethoscope
+PAT-0592,A3 Digital X-Ray Scanner
+PAT-0593,Digital Stethoscope
+PAT-0594,Derma Scope
+PAT-0596,Glucometer
+PAT-0597,Sphygmomanometer
+PAT-0598,ECG
+PAT-0599,Examining Camera - ENT
+PAT-0600,Digital Stethoscope
+PAT-0601,Sphygmomanometer
+PAT-0602,A3 Digital X-Ray Scanner
+PAT-0603,A3 Digital X-Ray Scanner
+PAT-0604,Sphygmomanometer
+PAT-0605,ECG
+PAT-0606,Glucometer
+PAT-0607,Derma Scope
+PAT-0608,Derma Scope
+PAT-0609,Examining Camera - ENT
+PAT-0610,Glucometer
+PAT-0611,Digital Stethoscope
+PAT-0612,Derma Scope
+PAT-0613,Glucometer
+PAT-0614,Digital Stethoscope
+PAT-0615,Glucometer
+PAT-0616,Digital Stethoscope
+PAT-0617,Digital Stethoscope
+PAT-0619,Digital Stethoscope
+PAT-0620,Derma Scope
+PAT-0621,Sphygmomanometer
+PAT-0622,Derma Scope
+PAT-0623,Sphygmomanometer
+PAT-0624,Derma Scope
+PAT-0625,Derma Scope
+PAT-0626,A3 Digital X-Ray Scanner
+PAT-0627,ECG
+PAT-0628,Sphygmomanometer
+PAT-0630,Sphygmomanometer
+PAT-0631,Sphygmomanometer
+PAT-0632,A3 Digital X-Ray Scanner
+PAT-0634,Sphygmomanometer
+PAT-0635,Derma Scope
+PAT-0636,Digital Stethoscope
+PAT-0637,Derma Scope
+PAT-0639,Digital Stethoscope
+PAT-0640,Digital Stethoscope
+PAT-0642,Examining Camera - ENT
+PAT-0643,Digital Stethoscope
+PAT-0644,Digital Stethoscope
+PAT-0645,Derma Scope
+PAT-0646,Derma Scope
+PAT-0647,Digital Stethoscope
+PAT-0648,Digital Stethoscope
+PAT-0649,Derma Scope
+PAT-0650,ECG
+PAT-0651,Digital Stethoscope
+PAT-0652,Digital Stethoscope
+PAT-0653,Snellen Chart
+PAT-0654,Sphygmomanometer
+PAT-0655,Sphygmomanometer
+PAT-0656,Sphygmomanometer
+PAT-0657,Examining Camera - ENT
+PAT-0658,Examining Camera - ENT
+PAT-0660,Derma Scope
+PAT-0661,Glucometer
+PAT-0662,Digital Stethoscope
+PAT-0663,Sphygmomanometer
+PAT-0664,Digital Stethoscope
+PAT-0665,Digital Stethoscope
+PAT-0666,Digital Stethoscope
+PAT-0667,Fundus Camera (Ophthalmic)
+PAT-0668,Sphygmomanometer
+PAT-0669,Examining Camera - ENT
+PAT-0670,Sphygmomanometer
+PAT-0671,Digital Stethoscope
+PAT-0673,Sphygmomanometer
+PAT-0674,Digital Stethoscope
+PAT-0675,Digital Stethoscope
+PAT-0676,Ophthalmoscope
+PAT-0678,Digital Stethoscope
+PAT-0681,Glucometer
+PAT-0683,Sphygmomanometer
+PAT-0684,A3 Digital X-Ray Scanner
+PAT-0685,Digital Stethoscope
+PAT-0686,Glucometer
+PAT-0687,Ophthalmoscope
+PAT-0688,Ophthalmic Refraction Unit
+PAT-0689,Sphygmomanometer
+PAT-0690,ECG
+PAT-0691,Glucometer
+PAT-0694,Sphygmomanometer
+PAT-0695,Digital Stethoscope
+PAT-0696,Ophthalmic Refraction Unit
+PAT-0697,Sphygmomanometer
+PAT-0700,Sphygmomanometer
+PAT-0701,Digital Stethoscope
+PAT-0702,Digital Stethoscope
+PAT-0703,Digital Stethoscope
+PAT-0704,Sphygmomanometer
+PAT-0705,Examining Camera - ENT
+PAT-0707,Derma Scope
+PAT-0708,Sphygmomanometer
+PAT-0709,Digital Stethoscope
+PAT-0710,Sphygmomanometer
+PAT-0711,Examining Camera - ENT
+PAT-0713,Derma Scope
+PAT-0714,Sphygmomanometer
+PAT-0715,Sphygmomanometer
+PAT-0716,Digital Stethoscope
+PAT-0717,Sphygmomanometer
+PAT-0718,Derma Scope
+PAT-0719,Digital Stethoscope
+PAT-0720,Derma Scope
+PAT-0721,Digital Stethoscope
+PAT-0722,Digital Stethoscope
+PAT-0724,Sphygmomanometer
+PAT-0725,Sphygmomanometer
+PAT-0726,Ophthalmic Refraction Unit
+PAT-0728,Snellen Chart
+PAT-0729,Digital Stethoscope
+PAT-0730,Digital Stethoscope
+PAT-0731,Glucometer
+PAT-0732,Sphygmomanometer
+PAT-0733,Sphygmomanometer
+PAT-0734,Derma Scope
+PAT-0737,Glucometer
+PAT-0738,Digital Stethoscope
+PAT-0739,Glucometer
+PAT-0741,Sphygmomanometer
+PAT-0742,Digital Stethoscope
+PAT-0743,Glucometer
+PAT-0744,Derma Scope
+PAT-0745,Examining Camera - ENT
+PAT-0746,Ophthalmic Refraction Unit
+PAT-0748,Derma Scope
+PAT-0749,Snellen Chart
+PAT-0750,Examining Camera - ENT
+PAT-0751,Examining Table
+PAT-0752,Glucometer
+PAT-0753,Digital Stethoscope
+PAT-0754,Derma Scope
+PAT-0755,Digital Stethoscope
+PAT-0756,Sphygmomanometer
+PAT-0757,Digital Stethoscope
+PAT-0758,ECG
+PAT-0759,Sphygmomanometer
+PAT-0761,A3 Digital X-Ray Scanner
+PAT-0762,Examining Table
+PAT-0763,Glucometer
+PAT-0766,Derma Scope
+PAT-0769,ECG
+PAT-0770,Digital Stethoscope
+PAT-0772,Digital Stethoscope
+PAT-0773,Examining Camera - ENT
+PAT-0776,Digital Stethoscope
+PAT-0777,Digital Stethoscope
+PAT-0778,Examining Table
+PAT-0779,Derma Scope
+PAT-0780,Sphygmomanometer
+PAT-0781,Glucometer
+PAT-0783,Digital Stethoscope
+PAT-0785,Glucometer
+PAT-0787,Derma Scope
+PAT-0788,A3 Digital X-Ray Scanner
+PAT-0789,A3 Digital X-Ray Scanner
+PAT-0790,Examining Camera - ENT
+PAT-0792,Glucometer
+PAT-0793,Examining Table
+PAT-0795,Glucometer
+PAT-0796,Examining Camera - ENT
+PAT-0797,Glucometer
+PAT-0798,Digital Stethoscope

@@ -1,0 +1,82 @@
+// SVC Power BI build file
+// Create the calculated tables first (each in Model view > New table), then create measures
+// one at a time (select FactAppointments > New measure). Do not paste this whole file into
+// one formula bar: Power BI accepts one table or one measure expression per formula bar.
+// Expected model table names: FactAppointments, Patients, PatientDevices, Followups.
+// Required relationships are described in SVC_PowerBI_Build_Guide.md.
+
+// ===== CALCULATED TABLES: create each expression separately with New table =====
+
+DimDate =
+VAR FirstDate = MINX ( ALL ( FactAppointments ), FactAppointments[Appointment_Date] )
+VAR LastDate = MAXX ( ALL ( FactAppointments ), FactAppointments[Appointment_Date] )
+RETURN
+ADDCOLUMNS (
+    CALENDAR ( FirstDate, LastDate ),
+    "Year", YEAR ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+    "Month-Year", FORMAT ( [Date], "MMM yyyy" )
+)
+
+DimDoctor =
+DISTINCT (
+    SELECTCOLUMNS (
+        FactAppointments,
+        "Doctor_Name", FactAppointments[Doctor_Name],
+        "Specialization", FactAppointments[Specialization]
+    )
+)
+
+DimSVC =
+DISTINCT (
+    SELECTCOLUMNS ( FactAppointments, "SVC_Name", FactAppointments[SVC_Name] )
+)
+
+// ===== MEASURES: select FactAppointments > New measure; create each separately =====
+
+Total Appointments =
+COUNTROWS ( FactAppointments )
+
+Total Patients =
+DISTINCTCOUNT ( FactAppointments[Patient_ID] )
+
+Patients Requiring Follow-up =
+CALCULATE (
+    DISTINCTCOUNT ( FactAppointments[Patient_ID] ),
+    FactAppointments[Followup_Required] = "Yes",
+    FactAppointments[Appointment_Type] = "Consultation"
+)
+
+Centres with Appointments =
+DISTINCTCOUNT ( FactAppointments[SVC_Name] )
+
+Total Doctors =
+DISTINCTCOUNT ( FactAppointments[Doctor_Name] )
+
+Average Consultation Duration (minutes) =
+CALCULATE (
+    AVERAGE ( FactAppointments[DurationOfCheckup] ),
+    FactAppointments[Appointment_Status] = "Completed"
+)
+
+Average Appointments per Doctor =
+DIVIDE ( [Total Appointments], [Total Doctors] )
+
+Follow-up Records =
+COUNTROWS ( Followups )
+
+Completed Follow-ups =
+CALCULATE (
+    [Follow-up Records],
+    Followups[Followup_Status] = "Completed"
+)
+
+Follow-up Completion Rate =
+DIVIDE ( [Completed Follow-ups], [Follow-up Records] )
+
+Doctor Appointment Share % =
+DIVIDE (
+    [Total Appointments],
+    CALCULATE ( [Total Appointments], REMOVEFILTERS ( DimDoctor[Doctor_Name] ) )
+)
